@@ -1,0 +1,242 @@
+using System.Globalization;
+using System.Text;
+using CalendarApp.Constants.Moons;
+using CalendarApp.Enums;
+using CosineKitty;
+
+namespace MoonCoordinatesGen;
+
+public static class Program
+{
+	private const double Latitude = 33.4373;
+	private const double Longitude = -112.0078;
+	private const double ElevationMeters = 346;
+	private const int ExpectedRows = 356;
+
+	public static int Main()
+	{
+		var observer = new Observer(Latitude, Longitude, ElevationMeters);
+		var zone = PhoenixZone();
+		var rows = new List<Sighting>();
+		var warnings = new List<string>();
+
+		foreach (var moon in Moon.List.OrderBy(item => item.Value))
+		{
+			foreach (var year in YearHelper.HebrewYears)
+			{
+				var roshKodesh = moon.DateFor(year);
+				if (roshKodesh == DateOnly.MinValue)
+				{
+					continue;
+				}
+
+				foreach (var instance in Enum.GetValues<InstanceType>().OrderBy(item => (int)item))
+				{
+					rows.Add(Calculate(moon, year, roshKodesh, instance, observer, zone, warnings));
+				}
+			}
+		}
+
+		if (rows.Count != ExpectedRows)
+		{
+			Console.Error.WriteLine($"Expected {ExpectedRows} rows for Hebrew years {YearHelper.Range} and found {rows.Count}.");
+			return 1;
+		}
+
+		var output = Path.Combine(FindRepoRoot(), "CalendarApp", "Constants", "Moons", "MoonCoordinates.Data.cs");
+		Write(output, rows);
+
+		Console.WriteLine($"Wrote {rows.Count} rows to {output}");
+		PrintSample(rows);
+		foreach (var warning in warnings)
+		{
+			Console.Error.WriteLine(warning);
+		}
+
+		Console.WriteLine($"Azimuth warnings: {warnings.Count}");
+		return 0;
+	}
+
+	private static Sighting Calculate(
+		Moon moon,
+		int year,
+		DateOnly roshKodesh,
+		InstanceType instance,
+		Observer observer,
+		TimeZoneInfo zone,
+		List<string> warnings)
+	{
+		var date = roshKodesh.AddDays(DaysBefore(instance));
+		var direction = IsMoonset(instance) ? Direction.Set : Direction.Rise;
+		var localMidnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+		var start = new AstroTime(TimeZoneInfo.ConvertTimeToUtc(localMidnight, zone));
+		var found = Astronomy.SearchRiseSet(Body.Moon, observer, direction, start, 1.0);
+		if (found is null)
+		{
+			throw new InvalidOperationException($"No {direction} on {date:yyyy-MM-dd} for {moon.Name} {year}.");
+		}
+
+		var utc = found.ToUtcDateTime();
+		var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
+		if (DateOnly.FromDateTime(local) != date)
+		{
+			throw new InvalidOperationException(
+				$"{moon.Name} {year} {instance} landed on {local:yyyy-MM-dd HH:mm:ss} instead of {date:yyyy-MM-dd}.");
+		}
+
+		var time = TimeOnly.FromDateTime(RoundToSecond(local));
+		var moonHorizon = HorizonOf(Body.Moon, found, observer, Refraction.Normal);
+		var sunHorizon = HorizonOf(Body.Sun, found, observer, Refraction.None);
+		var azimuth = NormalizeAzimuth(moonHorizon.azimuth);
+		var percent = Math.Clamp(
+			Math.Round(Astronomy.Illumination(Body.Moon, found).phase_fraction * 100.0, 1, MidpointRounding.AwayFromZero),
+			0,
+			100);
+		var visible = sunHorizon.altitude < 0;
+		WarnIfAzimuthIsReversed(moon, year, instance, azimuth, warnings);
+
+		return new Sighting(
+			moon.Name,
+			new Coordinates(instance, year, moon.Value, roshKodesh, date, time, azimuth, percent, visible),
+			sunHorizon.altitude);
+	}
+
+	private static void WarnIfAzimuthIsReversed(Moon moon, int year, InstanceType instance, double azimuth, List<string> warnings)
+	{
+		var easterly = azimuth is > 0 and < 180;
+		if (IsMoonset(instance) == easterly)
+		{
+			warnings.Add($"{moon.Name} {year} {instance} azimuth {azimuth.ToString("0.0", CultureInfo.InvariantCulture)} is on the opposite horizon.");
+		}
+	}
+
+	private static Topocentric HorizonOf(Body body, AstroTime time, Observer observer, Refraction refraction)
+	{
+		var equator = Astronomy.Equator(body, time, observer, EquatorEpoch.OfDate, Aberration.Corrected);
+		return Astronomy.Horizon(time, observer, equator.ra, equator.dec, refraction);
+	}
+
+	private static DateTime RoundToSecond(DateTime local)
+	{
+		var rounded = new DateTime(local.Year, local.Month, local.Day, local.Hour, local.Minute, local.Second, local.Kind);
+		if (local.Millisecond >= 500)
+		{
+			rounded = rounded.AddSeconds(1);
+		}
+
+		return rounded;
+	}
+
+	private static double NormalizeAzimuth(double azimuth)
+	{
+		var degrees = azimuth % 360.0;
+		if (degrees < 0)
+		{
+			degrees += 360.0;
+		}
+
+		degrees = Math.Round(degrees, 1, MidpointRounding.AwayFromZero);
+		return degrees >= 360.0 ? 0.0 : degrees;
+	}
+
+	private static int DaysBefore(InstanceType instance) =>
+		instance is InstanceType.Moonset2DaysBefore or InstanceType.Moonrise2DaysBefore ? -2 : -1;
+
+	private static bool IsMoonset(InstanceType instance) =>
+		instance is InstanceType.Moonset2DaysBefore or InstanceType.Moonset1DayBefore;
+
+	private static void Write(string output, IReadOnlyList<Sighting> rows)
+	{
+		var text = new StringBuilder();
+		text.AppendLine("// Generated by tools/MoonCoordinatesGen. Do not edit.");
+		text.AppendLine("// Observer: Phoenix Sky Harbor, 33.4373 N, 112.0078 W, 346 m.");
+		text.AppendLine("// Times are America/Phoenix. Azimuth is degrees clockwise from north with normal refraction.");
+		text.AppendLine("// Visible is true when the geometric sun altitude is below 0 at the moon event.");
+		text.AppendLine("namespace CalendarApp.Constants.Moons;");
+		text.AppendLine();
+		text.AppendLine("public static partial class MoonCoordinates");
+		text.AppendLine("{");
+		text.AppendLine("\tpublic static readonly IReadOnlyList<Coordinates> All =");
+		text.AppendLine("\t[");
+
+		string? previous = null;
+		foreach (var row in rows)
+		{
+			var anchor = $"{row.MoonName} {row.Coordinates.HebrewYear} {row.Coordinates.RoshKodesh:yyyy-MM-dd}";
+			if (anchor != previous)
+			{
+				text.Append("\t\t// ").Append(anchor).AppendLine();
+				previous = anchor;
+			}
+
+			var item = row.Coordinates;
+			text.Append("\t\tnew(InstanceType.")
+				.Append(item.Instance).Append(", ")
+				.Append(item.HebrewYear).Append(", ")
+				.Append(item.MoonId).Append(", ")
+				.Append(Date(item.RoshKodesh)).Append(", ")
+				.Append(Date(item.Date)).Append(", ")
+				.Append(Time(item.Time)).Append(", ")
+				.Append(item.AzimuthDegrees.ToString("0.0", CultureInfo.InvariantCulture)).Append(", ")
+				.Append(item.PercentVisible.ToString("0.0", CultureInfo.InvariantCulture)).Append(", ")
+				.Append(item.Visible ? "true" : "false")
+				.AppendLine("),");
+		}
+
+		text.AppendLine("\t];");
+		text.AppendLine("}");
+
+		var temp = output + ".tmp";
+		var body = text.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n").TrimEnd('\r', '\n');
+		File.WriteAllText(temp, body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+		File.Move(temp, output, overwrite: true);
+	}
+
+	private static string Date(DateOnly date) =>
+		$"new DateOnly({date.Year}, {date.Month}, {date.Day})";
+
+	private static string Time(TimeOnly time) =>
+		$"new TimeOnly({time.Hour}, {time.Minute}, {time.Second})";
+
+	private static void PrintSample(IReadOnlyList<Sighting> rows)
+	{
+		var sample = rows.Where(row => row.MoonName == nameof(Moon.Nisan) && row.Coordinates.HebrewYear == YearHelper.HebrewYears[0]);
+		foreach (var row in sample)
+		{
+			var item = row.Coordinates;
+			Console.WriteLine(
+				$"{item.Instance} {item.Date:yyyy-MM-dd} {item.Time:HH:mm:ss} az {item.AzimuthDegrees.ToString("0.0", CultureInfo.InvariantCulture)} lit {item.PercentVisible.ToString("0.0", CultureInfo.InvariantCulture)} sun {row.SunAltitude.ToString("0.00", CultureInfo.InvariantCulture)} visible {item.Visible}");
+		}
+	}
+
+	private static TimeZoneInfo PhoenixZone()
+	{
+		foreach (var id in new[] { "America/Phoenix", "US Mountain Standard Time" })
+		{
+			if (TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone))
+			{
+				return zone;
+			}
+		}
+
+		throw new InvalidOperationException("The Phoenix time zone was not found.");
+	}
+
+	private static string FindRepoRoot()
+	{
+		var dir = new DirectoryInfo(AppContext.BaseDirectory);
+		while (dir is not null)
+		{
+			if (File.Exists(Path.Combine(dir.FullName, "CalendarApp", "Constants", "Moons", "Moons.cs")))
+			{
+				return dir.FullName;
+			}
+
+			dir = dir.Parent;
+		}
+
+		throw new InvalidOperationException("Could not find CalendarApp moon constants.");
+	}
+
+	private sealed record Sighting(string MoonName, Coordinates Coordinates, double SunAltitude);
+}

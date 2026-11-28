@@ -17,9 +17,24 @@ else
 		<tbody>
 			@foreach (var item in Items)
 			{
-				<tr class="@(RowClassSelector != null ? RowClassSelector(item) : TRCSS)">
-					@RowTemplate!(item)
-				</tr>
+				var clickable = CanClick(item);
+				if (clickable)
+				{
+					<tr class="@RowClasses(item, clickable: true)"
+							role="button"
+							tabindex="0"
+							aria-pressed="@(IsSelected(item) ? "true" : "false")"
+							@onclick="() => RowClicked.InvokeAsync(item)"
+							@onkeydown="args => OnRowKey(item, args)">
+						@RowTemplate!(item)
+					</tr>
+				}
+				else
+				{
+					<tr class="@RowClasses(item, clickable: false)">
+						@RowTemplate!(item)
+					</tr>
+				}
 			}
 		</tbody>
 		@if (TableFooter is not null)
@@ -40,6 +55,35 @@ else
 	[Parameter] public string TheadCSS { get; set; } = ""; 
 	[Parameter] public string TRCSS { get; set; } = ""; 
 	[Parameter] public Func<TItem, string>? RowClassSelector { get; set; } // allow per-row CSS class logic.
+	[Parameter] public EventCallback<TItem> RowClicked { get; set; }
+	[Parameter] public Func<TItem, bool>? CanClickRow { get; set; }
+	[Parameter] public Func<TItem, bool>? IsRowSelected { get; set; }
 	[Parameter] public RenderFragment? TableFooter { get; set; }
 	[Parameter] public string TableFooterColor { get; set; } = "";
+
+	private bool CanClick(TItem item) =>
+		RowClicked.HasDelegate && (CanClickRow?.Invoke(item) ?? true);
+
+	private bool IsSelected(TItem item) => IsRowSelected?.Invoke(item) == true;
+
+	private string RowClasses(TItem item, bool clickable)
+	{
+		var classes = RowClassSelector != null ? RowClassSelector(item) : TRCSS;
+		if (!clickable)
+		{
+			return classes;
+		}
+
+		return string.IsNullOrEmpty(classes) ? "row-clickable" : $"{classes} row-clickable";
+	}
+
+	private Task OnRowKey(TItem item, KeyboardEventArgs args)
+	{
+		if (args.Key is "Enter" or " ")
+		{
+			return RowClicked.InvokeAsync(item);
+		}
+
+		return Task.CompletedTask;
+	}
 }
