@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalendarApp", "CalendarApp\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCL", "RCL\RCL.csproj", "{DEE2E942-1298-4FB2-A7EE-B261D3AF84B4}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoonCoordinatesGen", "tools\MoonCoordinatesGen\MoonCoordinatesGen.csproj", "{FC029286-21CB-43E9-BEF0-3EA42047306A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,9 +45,24 @@ Global
 		{DEE2E942-1298-4FB2-A7EE-B261D3AF84B4}.Release|x64.Build.0 = Release|Any CPU
 		{DEE2E942-1298-4FB2-A7EE-B261D3AF84B4}.Release|x86.ActiveCfg = Release|Any CPU
 		{DEE2E942-1298-4FB2-A7EE-B261D3AF84B4}.Release|x86.Build.0 = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|x64.Build.0 = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Debug|x86.Build.0 = Debug|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x64.ActiveCfg = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x64.Build.0 = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x86.ActiveCfg = Release|Any CPU
+		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FC029286-21CB-43E9-BEF0-3EA42047306A} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {16683518-417A-4F24-80BD-9F054B225989}

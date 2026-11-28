@@ -96,6 +96,20 @@
 		border: 2px solid #b87333;
 	}
 
+	.day-cell.rk-selected-day {
+		box-shadow: inset 0 0 0 2px #b87333;
+	}
+
+button.rk-mark {
+	cursor: pointer;
+	font-family: inherit;
+}
+
+	button.rk-mark.rk-selected {
+		outline: 2px solid #b87333;
+		outline-offset: 1px;
+	}
+
 .day-number-bg {
 	position: absolute;
 	top: 0;

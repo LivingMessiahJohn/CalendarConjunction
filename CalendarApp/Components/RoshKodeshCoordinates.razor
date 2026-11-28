@@ -1,0 +1,98 @@
+@using System.Globalization
+@using CalendarApp.Constants.Moons
+
+@if (RoshKodesh is DateOnly anchor)
+{
+	<section class="rk-panel d-print-none" aria-label="Moon coordinates">
+		@if (Rows.Count == 0)
+		{
+			<p class="mb-0">No moon coordinates for @anchor.ToString(DateFormat, Culture).</p>
+		}
+		else
+		{
+			<h2 class="h6 mb-1">@Heading</h2>
+			<p class="small text-body-secondary mb-2">Phoenix Sky Harbor, MST. Moonset is west. Moonrise is east.</p>
+			<div class="table-responsive">
+				<table class="table table-sm align-middle mb-0">
+					<thead>
+						<tr>
+							<th scope="col">Instance</th>
+							<th scope="col">Date</th>
+							<th scope="col">Time</th>
+							<th scope="col">Azimuth</th>
+							<th scope="col">Lit</th>
+							<th scope="col" title="The geometric sun is below the horizon">Visible</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var row in Rows)
+						{
+							<tr>
+								<td>@Label(row.Instance)</td>
+								<td>@row.Date.ToString(DateFormat, Culture)</td>
+								<td>@row.Time.ToString("HH:mm", Culture)</td>
+								<td>@FormatAzimuth(row.AzimuthDegrees)</td>
+								<td>@row.PercentVisible.ToString("0.0", Culture)%</td>
+								<td>@(row.Visible ? "Yes" : "No")</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</section>
+}
+
+@code {
+	private const string DateFormat = "yyyy-MM-dd";
+	private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
+
+	[Parameter] public DateOnly? RoshKodesh { get; set; }
+
+	private IReadOnlyList<Coordinates> Rows =>
+		RoshKodesh is DateOnly anchor ? MoonCoordinates.ForRoshKodesh(anchor) : [];
+
+	private string Heading
+	{
+		get
+		{
+			var first = Rows[0];
+			var moon = Moon.FromValue(first.MoonId);
+			return $"Rosh Kodesh · {moon.FullName} {first.HebrewYear} · {first.RoshKodesh.ToString(DateFormat, Culture)}";
+		}
+	}
+
+	private static string Label(InstanceType instance) => instance switch
+	{
+		InstanceType.Moonset2DaysBefore => "Moonset, 2 days before",
+		InstanceType.Moonset1DayBefore => "Moonset, 1 day before",
+		InstanceType.Moonrise2DaysBefore => "Moonrise, 2 days before",
+		InstanceType.Moonrise1DayBefore => "Moonrise, 1 day before",
+		_ => instance.ToString()
+	};
+
+	private static string FormatAzimuth(double degrees)
+	{
+		var compass = degrees switch
+		{
+			>= 348.75 or < 11.25 => "N",
+			< 33.75 => "NNE",
+			< 56.25 => "NE",
+			< 78.75 => "ENE",
+			< 101.25 => "E",
+			< 123.75 => "ESE",
+			< 146.25 => "SE",
+			< 168.75 => "SSE",
+			< 191.25 => "S",
+			< 213.75 => "SSW",
+			< 236.25 => "SW",
+			< 258.75 => "WSW",
+			< 281.25 => "W",
+			< 303.75 => "WNW",
+			< 326.25 => "NW",
+			_ => "NNW"
+		};
+
+		return $"{degrees.ToString("0.0", Culture)}° {compass}";
+	}
+}
