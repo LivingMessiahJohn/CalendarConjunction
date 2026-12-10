@@ -24,7 +24,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Publish
         run: dotnet publish CalendarApp/CalendarApp.csproj --configuration Release --output "$RUNNER_TEMP/publish"
@@ -44,4 +44,6 @@ jobs:
 
       - name: Deploy
         shell: bash
-        run: az webapp deploy --resource-group LmmWebAppGroup --name livingmessiah-calendar --src-path "$RUNNER_TEMP/calendarapp.zip" --type zip --clean true
+        run: |
+          az webapp config set --resource-group LmmWebAppGroup --name livingmessiah-calendar --linux-fx-version "dotnet|11"
+          az webapp deploy --resource-group LmmWebAppGroup --name livingmessiah-calendar --src-path "$RUNNER_TEMP/calendarapp.zip" --type zip --clean true
