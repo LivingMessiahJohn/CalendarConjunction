@@ -39,6 +39,7 @@ CalendarApp/
     Routes.razor
     DatePickerFilterModal.razor
     PageHeader.razor
+    RoshKodeshCoordinates.razor   moonrise and moonset for one Rosh Kodesh; Home and Planner both render it
     Layout/
     Pages/Error.razor
     Pages/NotFound.razor

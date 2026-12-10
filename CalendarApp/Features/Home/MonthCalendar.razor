@@ -18,27 +18,29 @@
 		{
 			var besideYom = day.Overlay.Where(BesideYom).ToList();
 			var overlay = day.Overlay.Where(item => !BesideYom(item)).ToList();
-			<div class="day-cell @(day.IsCurrentMonth ? "" : "other-month") @(day.IsToday ? "today" : "")">
+			<div class="day-cell @(day.IsCurrentMonth ? "" : "other-month") @(day.IsToday ? "today" : "") @(IsSelectedCell(day.Date) ? "rk-selected-day" : "")">
 				@if (day.DayOf.Count > 0)
 				{
 					<div class="corner corner-left">
 						@foreach (var item in day.DayOf)
 						{
-							<span class="@item.Css" title="@item.Title" aria-label="@AccessibleName(item)">
-								@if (string.IsNullOrEmpty(item.TextXs))
-								{
-									@item.Text
-								}
-								else
-								{
-									<span class="label-xs">@item.TextXs</span>
-									<span class="label-sm">@item.Text</span>
-								}
-								@if (!string.IsNullOrEmpty(item.Icon))
-								{
-									<i class="@item.Icon ms-1" aria-hidden="true"></i>
-								}
-							</span>
+							if (IsRoshKodesh(item))
+							{
+								<button type="button"
+												class="@item.Css rk-mark @(IsSelectedMark(day.Date, erev: false) ? "rk-selected" : "")"
+												title="@item.Title"
+												aria-pressed="@(IsSelectedMark(day.Date, erev: false) ? "true" : "false")"
+												aria-label="@RoshKodeshLabel(day.Date, erev: false)"
+												@onclick="() => ToggleRoshKodesh(day.Date, erev: false)">
+									@DayOfBody(item)
+								</button>
+							}
+							else
+							{
+								<span class="@item.Css" title="@item.Title" aria-label="@AccessibleName(item)">
+									@DayOfBody(item)
+								</span>
+							}
 						}
 					</div>
 				}
@@ -47,9 +49,23 @@
 					<div class="corner corner-right">
 						@foreach (var item in day.Erev)
 						{
-							<span class="@item.Css" title="@item.Title" aria-label="@item.Title">
-								<i class="@item.Icon" aria-hidden="true"></i>
-							</span>
+							if (IsRoshKodesh(item))
+							{
+								<button type="button"
+												class="@item.Css rk-mark @(IsSelectedMark(day.Date, erev: true) ? "rk-selected" : "")"
+												title="@item.Title"
+												aria-pressed="@(IsSelectedMark(day.Date, erev: true) ? "true" : "false")"
+												aria-label="@RoshKodeshLabel(day.Date, erev: true)"
+												@onclick="() => ToggleRoshKodesh(day.Date, erev: true)">
+									<i class="@item.Icon" aria-hidden="true"></i>
+								</button>
+							}
+							else
+							{
+								<span class="@item.Css" title="@item.Title" aria-label="@item.Title">
+									<i class="@item.Icon" aria-hidden="true"></i>
+								</span>
+							}
 						}
 					</div>
 				}
@@ -96,6 +112,7 @@
 		}
 	</div>
 </div>
+<RoshKodeshCoordinates RoshKodesh="selectedAnchor" />
 <div class="month-foot">
 	<AbbreviationTable Items="LegendItems" />
 	@ChildContent
@@ -113,6 +130,9 @@
 	[Parameter] public RenderFragment? ChildContent { get; set; }
 
 	private readonly List<CalendarDay> Days = [];
+	private DateOnly? selectedAnchor;
+	private DateOnly? selectedCell;
+	private bool selectedIsErev;
 	private IReadOnlyList<AbbreviationTable.LegendRow> LegendItems = [];
 	private string? earlierMonth;
 	private string? laterMonth;
@@ -193,7 +213,64 @@
 		}
 
 		LegendItems = LegendFor(Days);
+		ClearSelectionIfHidden();
 	}
+
+	private void ToggleRoshKodesh(DateOnly cell, bool erev)
+	{
+		if (IsSelectedMark(cell, erev))
+		{
+			selectedAnchor = null;
+			selectedCell = null;
+			return;
+		}
+
+		selectedCell = cell;
+		selectedIsErev = erev;
+		selectedAnchor = erev ? cell.AddDays(1) : cell;
+	}
+
+	private bool IsSelectedMark(DateOnly cell, bool erev) =>
+		selectedCell == cell && selectedIsErev == erev;
+
+	private bool IsSelectedCell(DateOnly cell) => selectedCell == cell;
+
+	private void ClearSelectionIfHidden()
+	{
+		if (selectedCell is not DateOnly cell || Days.Any(day => day.Date == cell))
+		{
+			return;
+		}
+
+		selectedAnchor = null;
+		selectedCell = null;
+	}
+
+	private static bool IsRoshKodesh(CornerMark item) =>
+		item.Text == EventFlag.RoshKodesh.Title || item.Title == EventFlag.RoshKodesh.Title;
+
+	private string RoshKodeshLabel(DateOnly cell, bool erev)
+	{
+		var anchor = erev ? cell.AddDays(1) : cell;
+		var action = IsSelectedMark(cell, erev) ? "Hide" : "Show";
+		return $"{action} moonrise and moonset for Rosh Kodesh {anchor:yyyy-MM-dd}";
+	}
+
+	private static RenderFragment DayOfBody(CornerMark item) => @<text>
+		@if (string.IsNullOrEmpty(item.TextXs))
+		{
+			@item.Text
+		}
+		else
+		{
+			<span class="label-xs">@item.TextXs</span>
+			<span class="label-sm">@item.Text</span>
+		}
+		@if (!string.IsNullOrEmpty(item.Icon))
+		{
+			<i class="@item.Icon ms-1" aria-hidden="true"></i>
+		}
+	</text>;
 
 	private static IReadOnlyList<AbbreviationTable.LegendRow> LegendFor(IReadOnlyList<CalendarDay> days)
 	{

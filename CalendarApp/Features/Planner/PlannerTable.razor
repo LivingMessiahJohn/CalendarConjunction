@@ -7,7 +7,11 @@
 	<h3 class="text-center text-body-secondary mb-2"><b>@Year - @YearHelper.GetGregorianYear(Year)</b></h3>
 }
 
-<TableTemplate Items="data">
+<TableTemplate Items="data"
+							 RowClicked="RowSelected"
+							 CanClickRow="CanSelect"
+							 IsRowSelected="IsSelected"
+							 RowClassSelector="RowClass">
 	<TableHeader>
 
 		@if (Year == 0)
@@ -67,8 +71,19 @@
 
 
 @code {
-	[Parameter, EditorRequired] public int Year { get; set; } 
+	[Parameter, EditorRequired] public int Year { get; set; }
 	[Parameter, EditorRequired] public IReadOnlyList<CalendarGridRow>? data { get; set; }
+	[Parameter] public DateOnly? SelectedDate { get; set; }
+	[Parameter] public EventCallback<CalendarGridRow> RowSelected { get; set; }
+
+	private static bool CanSelect(CalendarGridRow row) =>
+		row.Events.Any(item => item.Text == EventFlag.RoshKodesh.Title);
+
+	private bool IsSelected(CalendarGridRow row) =>
+		SelectedDate == row.GregorianDate && CanSelect(row);
+
+	private string RowClass(CalendarGridRow row) =>
+		IsSelected(row) ? "table-active" : "";
 
 	public Task RefreshAsync()
 	{
