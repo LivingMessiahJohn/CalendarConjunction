@@ -1,0 +1,13 @@
+﻿@using System.Globalization
+@using CalendarApp.Enums
+
+
+@code {
+	[Parameter] public EventCallback<int> CalendarYearChanged { get; set; }
+
+
+	private Task OnYearChanged(ChangeEventArgs e) =>
+	int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var year)
+		? CalendarYearChanged.InvokeAsync(year)
+		: Task.CompletedTask;
+}

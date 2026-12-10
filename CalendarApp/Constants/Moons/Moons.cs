@@ -5,7 +5,7 @@ namespace CalendarApp.Constants.Moons;
 public static class Nisan // Month 1
 {
 	private static readonly DateOnly Year1 = DateOnly.Parse("2026-03-20");
-	private static readonly DateOnly Year2 = DateOnly.Parse("2027-04-08"); // updated to Phx TimeZone
+	private static readonly DateOnly Year2 = DateOnly.Parse("2027-04-08"); 
 	private static readonly DateOnly Year3 = DateOnly.Parse("2028-03-27");
 	private static readonly DateOnly Year4 = DateOnly.Parse("2029-04-15");
 	private static readonly DateOnly Year5 = DateOnly.Parse("2030-04-04");

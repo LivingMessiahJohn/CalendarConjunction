@@ -30,7 +30,7 @@
 							<tr>
 								<td>@Label(row.Instance)</td>
 								<td>@row.Date.ToString(DateFormat, Culture)</td>
-								<td>@row.Time.ToString("HH:mm", Culture)</td>
+								<td>@row.Time.ToString("hh:mm tt", Culture)</td>
 								<td>@FormatAzimuth(row.AzimuthDegrees)</td>
 								<td>@row.PercentVisible.ToString("0.0", Culture)%</td>
 								<td>@(row.Visible ? "Yes" : "No")</td>
