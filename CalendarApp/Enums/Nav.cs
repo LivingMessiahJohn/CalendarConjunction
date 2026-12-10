@@ -9,15 +9,17 @@ public abstract class Nav : SmartEnum<Nav>
 	{
 		internal const int Home = 1;
 		internal const int Planner = 2;
-		internal const int Constellations = 3;
-		internal const int MonthDaysDiff = 4;
-		internal const int About = 5;
+		internal const int Roshkodesh = 3;
+		internal const int Constellations = 4;
+		internal const int MonthDaysDiff = 5;
+		internal const int About = 6;
 	}
 	#endregion
 
 	#region Declared Public Instances
 	public static readonly Nav Home = new HomeSE();
 	public static readonly Nav Planner = new PlannerSE();
+	public static readonly Nav Roshkodesh = new RoshkodeshSE();
 	public static readonly Nav Constellations = new ConstellationsSE();
 	public static readonly Nav MonthDaysDiff = new MonthDaysDiffSE();
 	public static readonly Nav About = new AboutSE();
@@ -54,6 +56,16 @@ public abstract class Nav : SmartEnum<Nav>
 		public override string Title => "Planner";
 		public override string Icon => "far fa-map";
 		public override int Sort => Id.Planner;
+		//public override bool Disabled => false;
+	}
+
+	private sealed class RoshkodeshSE : Nav
+	{
+		public RoshkodeshSE() : base($"{nameof(Id.Roshkodesh)}", Id.Roshkodesh) { }
+		public override string Index => "/roshkodesh";
+		public override string Title => "Roshkodesh";
+		public override string Icon => "fa-regular fa-moon";
+		public override int Sort => Id.Roshkodesh;
 		//public override bool Disabled => false;
 	}
 

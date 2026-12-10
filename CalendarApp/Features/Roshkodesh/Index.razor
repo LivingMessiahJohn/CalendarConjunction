@@ -1,0 +1,96 @@
+﻿@page "/roshkodesh"
+
+@using System.Globalization
+
+<PageTitle>@Nav.Roshkodesh.Title</PageTitle>
+
+<div class="pb-n1 mt-2 mb-3 @BorderCSS">
+	<div class="title-xs">
+		<h3 class="text-center"><i class="@Nav.Roshkodesh.Icon"></i>&nbsp;&nbsp;@Nav.Roshkodesh.Title</h3>
+	</div>
+	<div class="title-sm-up">
+		<h1 class=""><i class="@Nav.Roshkodesh.Icon"></i>&nbsp;&nbsp;@Nav.Roshkodesh.Title</h1>
+	</div>
+</div>
+
+<Alert AlertType="alert-warning">WORK IN PROGRESS!!!</Alert>
+
+<p class="small text-body-secondary mb-2">Phoenix Sky Harbor, MST. Moonset is west. Moonrise is east.</p>
+
+<h4>4/8/2027 | Nissan</h4>
+
+<div class="table-responsive">
+	<table class="table table-sm align-middle mb-0">
+		<thead>
+			<tr>
+				<th scope="col">
+					<i class="fa-solid fa-plus-minus"></i>
+				</th>
+				<th scope="col" align="center">
+					<i class="fa-solid fa-down-long"></i> 
+					<i class="fa-solid fa-up-long"></i>
+				</th>
+				<th scope="col">Date</th>
+				<th scope="col">Time</th>
+				<th scope="col" title="Azimuth">Az</th>
+				<th scope="col">%Vis</th>
+			</tr>
+		</thead>
+		<tbody>
+			@* @foreach (var row in Rows)			{			} *@
+			
+			<tr>
+				<td>-2</td>
+				<td><i class="@SettingIcon"></i></td>
+				<td>4/6/2027</td>
+				<td>06:56 PM</td>
+				<td>@FormatAzimuth(271.2)</td>
+				<td>0.2%</td>
+			</tr>
+
+			<tr>
+				<td>-1</td>
+				<td><i class="@RisingIcon"></i></td>
+				<td>4/7/2027</td>
+				<td>05:42 AM</td>
+				<td>@FormatAzimuth(80.5)</td>
+				<td>0.4%</td>
+			</tr>
+
+		</tbody>
+	</table>
+</div>
+
+@code {
+	const string BorderCSS = "border-bottom border-info";
+	const string SettingIcon = "fa-solid fa-down-long";
+	const string RisingIcon = "fa-solid fa-up-long";
+
+	private const string DateFormat = "yyyy-MM-dd";
+	private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
+
+	private static string FormatAzimuth(double degrees)
+	{
+		var compass = degrees switch
+		{
+			>= 348.75 or < 11.25 => "N",
+			< 33.75 => "NNE",
+			< 56.25 => "NE",
+			< 78.75 => "ENE",
+			< 101.25 => "E",
+			< 123.75 => "ESE",
+			< 146.25 => "SE",
+			< 168.75 => "SSE",
+			< 191.25 => "S",
+			< 213.75 => "SSW",
+			< 236.25 => "SW",
+			< 258.75 => "WSW",
+			< 281.25 => "W",
+			< 303.75 => "WNW",
+			< 326.25 => "NW",
+			_ => "NNW"
+		};
+
+		return $"{degrees.ToString("0.0", Culture)}° {compass}";
+	}
+}
