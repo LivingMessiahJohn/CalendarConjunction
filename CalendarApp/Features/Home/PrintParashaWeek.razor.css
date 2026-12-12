@@ -1,0 +1,35 @@
+.print-parasha-week {
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: flex-start;
+	gap: 0.08rem;
+	min-width: 0;
+	padding: 0.15rem 0.2rem 0.15rem 0.25rem;
+	border-left: 1px solid #9e9e9e;
+	border-bottom: 1px solid #9e9e9e;
+	font-size: 0.8rem;
+	line-height: 1.15;
+}
+
+.print-parasha-torah,
+.print-parasha-haftorah,
+.print-parasha-brit {
+	display: block;
+	min-height: 1em;
+	overflow-wrap: break-word;
+}
+
+.print-parasha-torah {
+	font-weight: 700;
+}
+
+.print-parasha-first {
+	border-top: 1px solid #9e9e9e;
+}
+
+@media print {
+	.print-parasha-week {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+}

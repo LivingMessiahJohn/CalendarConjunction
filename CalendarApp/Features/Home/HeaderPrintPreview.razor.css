@@ -5,6 +5,12 @@
 	margin-bottom: 1rem;
 }
 
+@media print {
+	.print-months {
+		margin-bottom: 0.35rem;
+	}
+}
+
 .print-side {
 	min-width: 0;
 }

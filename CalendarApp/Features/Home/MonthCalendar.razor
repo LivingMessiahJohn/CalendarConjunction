@@ -11,6 +11,7 @@
 		{
 			<div class="weekday">@name</div>
 		}
+		<div class="weekday print-parasha-head d-none d-print-block">Parasha</div>
 	</div>
 
 	<div class="days">
@@ -109,6 +110,10 @@
 					</div>
 				}
 			</div>
+			@if (day.Date.DayOfWeek == DayOfWeek.Saturday)
+			{
+				<PrintParashaWeek Saturday="day.Date" ShowTopBorder="Days.Count > 6 && day.Date == Days[6].Date" />
+			}
 		}
 	</div>
 </div>
