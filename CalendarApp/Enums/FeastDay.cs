@@ -151,13 +151,13 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string BadgeCss => FeastGroupBadgeColor.Matzot.Title;
 		public override bool HasCounting => true;
 		public override FeastGroup Group => FeastGroup.PassoverSeason;
-		public override int AddDays => PassoverSeasonAddDays.LambSelected; // 10;
+		public override int AddDays => PassoverSeasonAddDays.LambSelected; // 10 Nisan
 		public override IReadOnlyDictionary<int, DateOnly> AnchorDates => Nisan.Dates;
 	}
 
 	private class PassoverSeasonAddDays
 	{
-		public const int LambSelected = 10;
+		public const int LambSelected = 9;
 		public const int Seder = 13;
 		public const int MatzotFirstDay = 14;
 		public const int OmerCountStart = 15;
@@ -245,7 +245,7 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string BadgeCss => FeastGroupBadgeColor.YomKippur.Title;
 		public override bool HasCounting => false;
 		public override FeastGroup Group => FeastGroup.Fall;
-		public override int AddDays => 10;
+		public override int AddDays => 9;
 		public override IReadOnlyDictionary<int, DateOnly> AnchorDates => Tishri.Dates;
 	}
 
@@ -259,7 +259,7 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string BadgeCss => FeastGroupBadgeColor.Sukkot.Title;
 		public override bool HasCounting => true;
 		public override FeastGroup Group => FeastGroup.Fall;
-		public override int AddDays => 15;
+		public override int AddDays => 14;
 		public override IReadOnlyDictionary<int, DateOnly> AnchorDates => Tishri.Dates;
 	}
 

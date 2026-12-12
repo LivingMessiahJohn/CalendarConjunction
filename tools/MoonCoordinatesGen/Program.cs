@@ -12,6 +12,7 @@ public static class Program
 	private const double Longitude = -112.0078;
 	private const double ElevationMeters = 346;
 	private const int ExpectedRows = 356;
+	private const int FirstCoordinateYear = 5862;
 
 	public static int Main()
 	{
@@ -22,7 +23,7 @@ public static class Program
 
 		foreach (var moon in Moon.List.OrderBy(item => item.Value))
 		{
-			foreach (var year in YearHelper.HebrewYears)
+			foreach (var year in YearHelper.HebrewYears.Where(year => year >= FirstCoordinateYear))
 			{
 				var roshKodesh = moon.DateFor(year);
 				if (roshKodesh == DateOnly.MinValue)
@@ -39,7 +40,7 @@ public static class Program
 
 		if (rows.Count != ExpectedRows)
 		{
-			Console.Error.WriteLine($"Expected {ExpectedRows} rows for Hebrew years {YearHelper.Range} and found {rows.Count}.");
+			Console.Error.WriteLine($"Expected {ExpectedRows} rows for Hebrew years {FirstCoordinateYear}-{YearHelper.Max} and found {rows.Count}.");
 			return 1;
 		}
 
@@ -200,7 +201,7 @@ public static class Program
 
 	private static void PrintSample(IReadOnlyList<Sighting> rows)
 	{
-		var sample = rows.Where(row => row.MoonName == nameof(Moon.Nisan) && row.Coordinates.HebrewYear == YearHelper.HebrewYears[0]);
+		var sample = rows.Where(row => row.MoonName == nameof(Moon.Nisan) && row.Coordinates.HebrewYear == FirstCoordinateYear);
 		foreach (var row in sample)
 		{
 			var item = row.Coordinates;
