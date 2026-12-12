@@ -483,19 +483,11 @@
 		|| title == DayCount.Sukkot.Title
 		|| title == DayCount.MenorahCount.Title;
 
-	private static bool BesideYom(CornerMark item)
-	{
-		if (item.Title == DayCount.Matzot.Title
-			|| item.Title == DayCount.Sukkot.Title
-			|| item.Title == DayCount.Omer.Title)
-		{
-			return true;
-		}
-
-		return item.Title == DayCount.MenorahCount.Title
-			&& int.TryParse(item.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-			&& (number == 1 || number == DayCount.MenorahCount.TotalDays);
-	}
+	private static bool BesideYom(CornerMark item) =>
+		item.Title == DayCount.Matzot.Title
+		|| item.Title == DayCount.Sukkot.Title
+		|| item.Title == DayCount.Omer.Title
+		|| item.Title == DayCount.MenorahCount.Title;
 
 	private static bool IsEdge(int number, int total) =>
 		number == 1 || number == total;

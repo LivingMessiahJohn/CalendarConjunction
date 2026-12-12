@@ -265,3 +265,13 @@ button.rk-mark {
 		font-size: 0.475rem;
 	}
 }
+
+@media (min-width: 768px) {
+	.yom-badge {
+		font-size: 1.5rem;
+	}
+
+	.biblical-overlay {
+		margin-bottom: 2.6rem;
+	}
+}
