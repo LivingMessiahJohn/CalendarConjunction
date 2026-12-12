@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoonCoordinatesGen", "tools\MoonCoordinatesGen\MoonCoordinatesGen.csproj", "{FC029286-21CB-43E9-BEF0-3EA42047306A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalendarApp.Tests", "CalendarApp.Tests\CalendarApp.Tests.csproj", "{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,18 @@ Global
 		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x64.Build.0 = Release|Any CPU
 		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x86.ActiveCfg = Release|Any CPU
 		{FC029286-21CB-43E9-BEF0-3EA42047306A}.Release|x86.Build.0 = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|x64.Build.0 = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Debug|x86.Build.0 = Debug|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|x64.ActiveCfg = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|x64.Build.0 = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|x86.ActiveCfg = Release|Any CPU
+		{BD3FAB31-8791-4A2D-8204-1EE3FA9521AD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

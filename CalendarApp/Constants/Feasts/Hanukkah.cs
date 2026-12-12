@@ -14,13 +14,13 @@ public static class Hanukkah
 
 	public static readonly Dictionary<int, DateOnly> Dates = new()
 	{
-		[YearHelper.HebrewYears[0]] = Year1,
-		[YearHelper.HebrewYears[1]] = Year2,
-		[YearHelper.HebrewYears[2]] = Year3,
-		[YearHelper.HebrewYears[3]] = Year4,
-		[YearHelper.HebrewYears[4]] = Year5,
-		[YearHelper.HebrewYears[5]] = Year6,
-		[YearHelper.HebrewYears[6]] = Year7
+		[YearHelper.HebrewYears[3]] = Year1,
+		[YearHelper.HebrewYears[4]] = Year2,
+		[YearHelper.HebrewYears[5]] = Year3,
+		[YearHelper.HebrewYears[6]] = Year4,
+		[YearHelper.HebrewYears[7]] = Year5,
+		[YearHelper.HebrewYears[8]] = Year6,
+		[YearHelper.HebrewYears[9]] = Year7
 	};
 
 }

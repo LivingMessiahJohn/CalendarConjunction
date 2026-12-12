@@ -13,7 +13,7 @@ public static class ConstantCalendar
 		var buckets = new Dictionary<DateOnly, DateBucket>();
 		var monthAnchors = new List<MonthAnchor>();
 
-		foreach (var year in YearHelper.HebrewYears)
+		foreach (var year in YearHelper.AnchorYears)
 		{
 			foreach (var feast in FeastDay.List)
 			{
@@ -65,7 +65,7 @@ public static class ConstantCalendar
 	public static IReadOnlyList<MonthSpan> MonthSpans()
 	{
 		var anchors = new List<(int Year, DateOnly Date, Moon Moon)>();
-		foreach (var year in YearHelper.HebrewYears)
+		foreach (var year in YearHelper.AnchorYears)
 		{
 			foreach (var moon in Moon.List)
 			{
