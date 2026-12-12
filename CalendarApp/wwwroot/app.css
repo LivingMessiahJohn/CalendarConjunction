@@ -139,6 +139,10 @@ h1:focus {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
+
+    footer.mt-2 {
+        margin-top: 0.2rem !important;
+    }
 }
 
 .quickgrid {

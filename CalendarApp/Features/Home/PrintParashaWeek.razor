@@ -1,0 +1,28 @@
+@using RCL.Features.Parasha.Enums
+
+<div class="print-parasha-week d-none d-print-flex @(ShowTopBorder ? "print-parasha-first" : null)" aria-label="@AriaLabel">
+	@if (reading is not null)
+	{
+		<span class="print-parasha-torah">@reading.TorahAbrv.Trim()</span>
+		<span class="print-parasha-haftorah">@reading.HaftorahAbrv</span>
+		<span class="print-parasha-brit">@reading.BritAbrv</span>
+	}
+</div>
+
+@code {
+	[Parameter, EditorRequired] public DateOnly Saturday { get; set; }
+
+	[Parameter] public bool ShowTopBorder { get; set; }
+
+	private Triennial? reading;
+
+	private string AriaLabel =>
+		reading is null
+			? $"Parasha for {Saturday:yyyy-MM-dd}"
+			: $"Parasha for {Saturday:yyyy-MM-dd}. Torah {reading.TorahAbrv.Trim()}. Haftorah {reading.HaftorahAbrv}. Brit {reading.BritAbrv}";
+
+	protected override void OnParametersSet()
+	{
+		reading = Triennial.List.SingleOrDefault(item => item.DateOnly == Saturday);
+	}
+}

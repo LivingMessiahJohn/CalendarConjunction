@@ -138,12 +138,11 @@ button.rk-mark {
 .corner {
 	position: absolute;
 	z-index: 3;
-	top: calc(clamp(2.8rem, 7vw, 4.5rem) / 2);
+	top: 2px;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
 	max-width: 48%;
-	transform: translateY(-50%);
 }
 
 .corner-left {
@@ -245,10 +244,6 @@ button.rk-mark {
 		font-size: 1.75rem;
 	}
 
-	.corner {
-		top: calc(1.75rem / 2);
-	}
-
 	.label-xs {
 		display: inline;
 	}
@@ -273,5 +268,47 @@ button.rk-mark {
 
 	.biblical-overlay {
 		margin-bottom: 2.6rem;
+	}
+}
+
+@media print {
+	.month-view {
+		max-width: none;
+	}
+
+	.weekdays,
+	.days {
+		grid-template-columns: repeat(7, minmax(0, 1fr)) 5.75rem;
+	}
+
+	.print-parasha-head {
+		text-align: left;
+		padding-left: 0.25rem;
+	}
+
+	.month-foot {
+		display: none !important;
+	}
+
+	/* Six-week months must fit on one landscape letter page. */
+	.day-cell {
+		min-height: 6rem;
+	}
+
+	.day-number-bg {
+		font-size: 2.2rem;
+	}
+
+	.corner .badge {
+		font-size: 0.7rem;
+		white-space: nowrap;
+	}
+
+	.biblical-overlay {
+		margin-bottom: 1.35rem;
+	}
+
+	.yom-badge {
+		font-size: 0.9rem;
 	}
 }
