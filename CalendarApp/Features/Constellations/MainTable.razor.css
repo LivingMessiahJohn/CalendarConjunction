@@ -1,0 +1,16 @@
+.constellations-page table {
+	width: 100%;
+	margin-bottom: 1.25rem;
+	border-collapse: collapse;
+}
+
+.constellations-page th,
+.constellations-page td {
+	border: 1px solid var(--bs-border-color);
+	padding: 0.4rem 0.6rem;
+	vertical-align: top;
+}
+
+.constellations-page th {
+	background: var(--bs-tertiary-bg);
+}

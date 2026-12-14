@@ -35,7 +35,7 @@
 </p>
 
 @code {
-	[Parameter, EditorRequired] public IReadOnlyList<DecanDTO> Items { get; set; } = [];
+	[Parameter, EditorRequired] public IReadOnlyList<DecanTableDTO> Items { get; set; } = [];
 
 	private IReadOnlyList<DecanSignRow> Rows =>
 		Items
@@ -50,7 +50,7 @@
 	private string OrionNote =>
 		Items.FirstOrDefault(item => item.Name == "Orion")?.Note ?? "";
 
-	private static MarkupString FormatDecan(DecanDTO? decan)
+	private static MarkupString FormatDecan(DecanTableDTO? decan)
 	{
 		if (decan is null)
 		{
@@ -71,5 +71,5 @@
 		return (MarkupString)$"{name} ({System.Net.WebUtility.HtmlEncode(decan.Note)})";
 	}
 
-	private sealed record DecanSignRow(string Sign, DecanDTO? First, DecanDTO? Second, DecanDTO? Third);
+	private sealed record DecanSignRow(string Sign, DecanTableDTO? First, DecanTableDTO? Second, DecanTableDTO? Third);
 }
