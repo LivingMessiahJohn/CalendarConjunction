@@ -1,16 +1,18 @@
+using CalendarApp.Features.Constellations.Enums;
+
 namespace CalendarApp.Features.Constellations;
 
-public sealed class DecanDTO
+public sealed class DecanTableDTO
 {
 	public string Sign { get; init; } = "";
 	public int DecanOrder { get; init; }
 	public string Name { get; init; } = "";
 	public string Note { get; init; } = "";
 
-	public ConstellationDTO? Constellation =>
-		ConstellationDTO.All.FirstOrDefault(item => item.Sign == Sign);
+	public ConstellationSign? Constellation =>
+		ConstellationSign.TryFromName(Sign, out var sign) ? sign : null;
 
-	public static IReadOnlyList<DecanDTO> All { get; } =
+	public static IReadOnlyList<DecanTableDTO> All { get; } =
 	[
 		new() { Sign = "Virgo", DecanOrder = 1, Name = "Coma", Note = "Desired/Infant" },
 		new() { Sign = "Virgo", DecanOrder = 2, Name = "Centaurus" },

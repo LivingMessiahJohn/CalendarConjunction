@@ -17,6 +17,8 @@ Before creating a feature, read [references/slice-template.md](references/slice-
 - A component used by more than one feature that does not use CalendarApp types goes in `RCL/Components`. The RCL must not reference CalendarApp. `SelectorDropDown`, `TableTemplate`, and `LoadingComponent` live there.
 - A component used by more than one feature that needs CalendarApp types stays in `CalendarApp/Components`. `PageHeader` takes `Nav`. `DatePickerFilterModal` uses `YearHelper`.
 - Enums, constants, models, and services used by more than one feature stay in `CalendarApp/Enums`, `Constants`, `Models`, and `Services`.
+- Static data that only one feature uses (table rows, image filenames, prev/next chrome) is a SmartEnum in `Features/<Feature>/Enums/`. Extra fields hold the columns and asset names. Do not add a `DTO.All` list for that data, and do not scan `wwwroot` for files the enum already names. Namespace is `CalendarApp.Features.<Feature>.Enums`.
+- Previous/Next that only one feature uses is that feature's own `Direction` SmartEnum. Do not import `Features/Home/Navigation/Enums/Direction.cs`.
 - Imports live only in `CalendarApp/_Imports.razor` at the project root. That file imports `RCL.Components`. A `_Imports.razor` under `Components/` does not apply to `Features/`.
 
 ## Services

@@ -12,6 +12,8 @@ CalendarApp/Features/Example/Index.razor
 
 Add an `Example` member to `CalendarApp/Enums/Nav.cs` with that route. Put child components and types that only Example uses in that same folder. Namespace for C# types: `CalendarApp.Features.Example`.
 
+If the feature owns static lookup data (signs, images, prev/next), put a SmartEnum in `Features/Example/Enums/` with extra fields. Namespace: `CalendarApp.Features.Example.Enums`. Drive the table and album from `List` (or a filtered extra property). Do not introduce a DTO list or scan `wwwroot` for those files.
+
 ```razor
 @page "/example"
 

@@ -50,6 +50,7 @@ CalendarApp/
     Home/Data/HebrewCalendar.cs  month grid for YearHelper.MinDate through MaxDate
     About/Index.razor            /about
     Constellations/Index.razor   /constellations
+    Constellations/Enums/        ConstellationSign (12 signs + Decans overview image); album Direction
     MonthDaysDiff/Index.razor    /MonthDaysDiff
     Roshkodesh/Index.razor       /roshkodesh
   Enums/  Constants/  Models/  Services/
@@ -64,8 +65,8 @@ CalendarApp/
 | `Components/Pages/Home.razor` | `Features/Home/Index.razor` | Route `/` |
 | `Components/FilterCard.razor`, `EventFilterModal.razor`, `Pages/PlannerTable.razor`, `Pages/MonthCalendar.razor` | `Features/Home/` | Only Home renders them. Month view is a Home toggle, not its own route. |
 | `Components/Pages/About.razor` | `Features/About/Index.razor` | Route `/about` |
-| `Components/Pages/Constellations.razor` and its tables and photo album | `Features/Constellations/` | Route `/constellations`. The page file is `Index.razor`. |
-| `Models/ConstellationDTO.cs`, `DecanDTO.cs`, `BibleNamedConstellationsDTO.cs`, `Helpers/KeyVerseHelper.cs` | `Features/Constellations/` | Only that feature uses them. Namespace is `CalendarApp.Features.Constellations`. |
+| `Components/Pages/Constellations.razor` and its tables and photo album | `Features/Constellations/` | Route `/constellations`. The page file is `Index.razor`. `MainTable` and `PhotoAlbum` read `ConstellationSign`. |
+| `Models/ConstellationDTO.cs`, `DecanDTO.cs`, `BibleNamedConstellationsDTO.cs`, `Helpers/KeyVerseHelper.cs` | `Features/Constellations/` | `ConstellationDTO` was replaced by `Enums/ConstellationSign.cs`. `DecanTableDTO` looks up `ConstellationSign` by name. `BibleNamedConstellationsDTO` and `KeyVerseHelper` stay in the feature. Namespace is `CalendarApp.Features.Constellations` (enums: `.Enums`). |
 | `Components/Pages/MonthDaysDiff.razor` | `Features/MonthDaysDiff/Index.razor` | Route `/MonthDaysDiff` |
 | `Components/Pages/PageHeader.razor` | `Components/PageHeader.razor` | Home, About, Constellations, and Month Days Diff render it. It takes `Nav`, a CalendarApp type. |
 | `Components/TableTemplate.razor`, `Components/SelectorDropDown.razor` | `RCL/Components/` | Used across features, no CalendarApp types. `LoadingComponent.razor` is there too. |

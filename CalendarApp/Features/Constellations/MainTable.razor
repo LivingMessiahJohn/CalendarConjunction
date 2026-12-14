@@ -1,5 +1,7 @@
+@using CalendarApp.Features.Constellations.Enums
+
 <div class="table-responsive">
-	<TableTemplate TItem="ConstellationDTO" Items="Items" HeaderCSS="table table-sm table-striped align-middle">
+	<TableTemplate TItem="ConstellationSign" Items="ConstellationSign.Zodiac" HeaderCSS="table table-sm table-striped align-middle">
 		<TableHeader>
 			<th>Order</th>
 			<th>Month</th>
@@ -15,7 +17,7 @@
 		<RowTemplate>
 			<td>@context.CircleOrder - @context.MonthOrder </td>
 			<td>@context.Month</td>
-			<td class="fw-bold">@context.Sign</td>
+			<td class="fw-bold">@context.Title</td>
 			@* <td>@context.Mazzarah</td> *@
 			<td>
 				<div class="d-flex justify-content-between align-items-baseline">
@@ -39,7 +41,3 @@
 	<li><strong>Draco</strong> is frequently linked to the serpent of <a href="https://www.blueletterbible.org/kjv/gen/3/1/" target="_blank">Genesis 3</a> and <a href="https://www.blueletterbible.org/kjv/rev/12/1/" target="_blank">Revelation 12</a>.</li>
 	<li>These readings are <strong>interpretive tradition</strong>, not direct biblical statements of the constellation meanings. The Bible itself only names a few of the groups (Kimah, Kesil, Ash/Ayish, Mazzaroth).</li>
 </ul>
-
-@code {
-	[Parameter, EditorRequired] public IReadOnlyList<ConstellationDTO> Items { get; set; } = [];
-}

@@ -1,0 +1,74 @@
+@using CalendarApp.Features.Constellations.Enums
+
+@if (slides.Count > 0 && current is not null)
+{
+	<section class="constellation-album" aria-label="Constellation photo album" tabindex="0" @onkeydown="OnKeyDown">
+		<h2 class="h4 mt-4 mb-3">Album</h2>
+		<div class="constellation-stage">
+			<img src="@current.ImageSrc" alt="@current.Title" />
+			@foreach (var direction in Direction.List.OrderBy(item => item.Value))
+			{
+				<button type="button"
+						class="@direction.NavCss"
+						@onclick="() => Move(direction)"
+						aria-label="@direction.AriaLabel">
+					<i class="@direction.Icon" aria-hidden="true"></i>
+				</button>
+			}
+		</div>
+		<p class="constellation-caption text-center mb-2" aria-live="polite">
+			@current.Title
+			<span class="text-body-secondary">(@(imageIndex + 1) of @slides.Count)</span>
+		</p>
+		<div class="constellation-thumbs">
+			@for (var i = 0; i < slides.Count; i++)
+			{
+				var slideIndex = i;
+				var sign = slides[slideIndex];
+				<button type="button"
+						class="@(slideIndex == imageIndex ? "active" : null)"
+						aria-label="Show @sign.Title"
+						aria-current="@(slideIndex == imageIndex ? "true" : "false")"
+						@onclick="() => ShowImage(slideIndex)">
+					<img src="@sign.ImageSrc" alt="" />
+				</button>
+			}
+		</div>
+	</section>
+}
+
+@code {
+	private readonly IReadOnlyList<ConstellationSign> slides =
+		[.. ConstellationSign.List.OrderBy(sign => sign.Value)];
+
+	private int imageIndex;
+
+	private ConstellationSign? current => slides.Count == 0 ? null : slides[imageIndex];
+
+	private void Move(Direction direction)
+	{
+		if (slides.Count == 0)
+		{
+			return;
+		}
+
+		imageIndex = (imageIndex + direction.Step + slides.Count) % slides.Count;
+	}
+
+	private void OnKeyDown(KeyboardEventArgs e)
+	{
+		var direction = Direction.List.FirstOrDefault(item => item.KeyboardKey == e.Key);
+		if (direction is not null)
+		{
+			Move(direction);
+		}
+	}
+
+	private void ShowImage(int slideIndex)
+	{
+		if (slideIndex >= 0 && slideIndex < slides.Count)
+		{
+			imageIndex = slideIndex;
+		}
+	}
+}
