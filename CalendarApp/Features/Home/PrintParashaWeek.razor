@@ -23,6 +23,6 @@
 
 	protected override void OnParametersSet()
 	{
-		reading = Triennial.List.SingleOrDefault(item => item.DateOnly == Saturday);
+		reading = Triennial.ForDate(Saturday);
 	}
 }

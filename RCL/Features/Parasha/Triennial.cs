@@ -374,6 +374,22 @@ public abstract class Triennial : SmartEnum<Enums.Triennial>
     }
   }
 
+  /// <summary>
+  /// Reading for a Saturday on the seed cadence. After Deu 34 the cycle restarts at Gen 1.
+  /// Dates before the seed or off the weekly cadence return null. Date and DateOnly stay first-cycle dates (PDF names).
+  /// </summary>
+  public static Triennial? ForDate(DateOnly date)
+  {
+    var days = date.DayNumber - Helpers.TriennialSeedDateOnly.DayNumber;
+    if (days < 0 || days % 7 != 0)
+    {
+      return null;
+    }
+
+    var value = (days / 7) % List.Count + 1;
+    return FromValue(value);
+  }
+
   public string Title // 1.1, Gen 1:1-19, Sep 29 2018; 
   {
     get

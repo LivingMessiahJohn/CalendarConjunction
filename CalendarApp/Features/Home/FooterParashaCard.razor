@@ -43,15 +43,12 @@
 
 	private static List<Row> ReadingsFor(DateOnly current)
 	{
-		var byDate = Triennial.List
-			.Where(item => item.DateOnly.Year == current.Year && item.DateOnly.Month == current.Month)
-			.ToDictionary(item => item.DateOnly);
 		var weekSaturday = SaturdayOnOrAfter(current);
 
 		var rows = new List<Row>();
 		foreach (var date in SaturdaysIn(current.Year, current.Month))
 		{
-			byDate.TryGetValue(date, out var reading);
+			var reading = Triennial.ForDate(date);
 			rows.Add(new Row(
 				date.Day,
 				reading is null ? "" : reading.TorahAbrv.Trim(),

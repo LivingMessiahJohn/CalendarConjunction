@@ -35,19 +35,7 @@ public class Helpers
 
   public static Triennial? GetCurrentReading()
   {
-    Triennial? _reading =
-        Triennial.List
-        .Where(w => w.Date == GetNextShabbatDate())
-        .SingleOrDefault();
-
-    if (_reading is not null)
-    {
-      return _reading;
-    }
-    else
-    {
-      return null;
-    }
+    return Triennial.ForDate(DateOnly.FromDateTime(GetNextShabbatDate()));
   }
 
   public static string CurrentReadDateTextFormat(DateTime readDate)
@@ -67,7 +55,7 @@ public class Helpers
 
   internal const string SeedDate = "2024-10-26";
   public static DateTime TriennialSeedDate = DateTime.Parse(SeedDate);
-  public static DateOnly TriennialSeedDateOnly = DateOnly.Parse(SeedDate); // not used
+  public static DateOnly TriennialSeedDateOnly = DateOnly.Parse(SeedDate);
 
   // Not used
   public static DateTime GetUsersUTC()
