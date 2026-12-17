@@ -1,6 +1,6 @@
 ---
 name: triennial-calendar
-description: "Attach each Living Messiah triennial Shabbat reading to its calendar Saturday: filter `Triennial.List` by month, show the Torah reference on the day, and show Torah, Haftorah, and Brit for that date. Use when the user runs /triennial-calendar, or asks to put parasha, triennial readings, a Torah portion, Haftorah, or Brit Chadashah on a calendar day or month grid. Reading dates are the seed date 2024-10-26 plus 7 times (Value - 1). Leave PDF downloads and the full parasha table alone."
+description: "Attach each Living Messiah triennial Shabbat reading to its calendar Saturday: look up `Triennial.ForDate` for each Saturday, show the Torah reference on the day, and show Torah, Haftorah, and Brit for that date. Use when the user runs /triennial-calendar, or asks to put parasha, triennial readings, a Torah portion, Haftorah, or Brit Chadashah on a calendar day or month grid. Reading dates are the seed date 2024-10-26 plus 7 times (Value - 1), then the 155 readings repeat. Leave PDF downloads and the full parasha table alone."
 ---
 
 # Triennial readings on a calendar
@@ -13,13 +13,15 @@ If those types exist, the reference wiring is `GetParasha` and `GetWholeParasha`
 
 ## Dates
 
-`Triennial.Date` is `Helpers.TriennialSeedDate` (`2024-10-26`) plus `7 * (Value - 1)`. `DateOnly` is that same civil date. `Value` 1 is the seed Saturday. Later values are the following Saturdays, one per week, through 155. At most one reading exists for a date. `SingleOrDefault` on `DateOnly` is safe.
+`Triennial.Date` is `Helpers.TriennialSeedDate` (`2024-10-26`) plus `7 * (Value - 1)`. `DateOnly` is that same first-cycle civil date. Do not change `Date` or `DateOnly`; PDF filenames use them.
+
+Look up a Saturday with `Triennial.ForDate(date)`. It walks the seed cadence, then wraps: Value 155 is 2027-10-09 (Deu 34), Value 1 returns on 2027-10-16 (Gen 1:1-2:3). Dates before the seed or off the weekly cadence return null. Do not filter `Triennial.List` by `DateOnly` year or month, and do not `SingleOrDefault` on `DateOnly`, or months after the first cycle stay empty.
 
 Do not call `GetCurrentReading()` to fill a month. That helper returns only the next Saturday in `America/Phoenix`, or null. Use it only when the user asks for this week's reading.
 
 ## Month badges
 
-For the selected year and month, take `Triennial.List` where `Date.Year` and `Date.Month` match that month. Ignore grid padding days that belong to the previous or next month when building this list.
+For the selected year and month, call `Triennial.ForDate` on each Saturday in that month. Ignore grid padding days that belong to the previous or next month when building this list.
 
 Each match is one day badge. The badge markup is `SpanIconAndTextTorah`:
 
@@ -33,7 +35,7 @@ The parasha event has no separate modal line. The reading text belongs only in t
 
 ## Day detail
 
-For any cell date, find `Triennial.List` where `DateOnly` equals that date. Return `AllAbrv`, or `""` when there is no match. Look up the cell's own date, including a Saturday that is only visible as padding from an adjacent month. That padding Saturday has detail text and does not get a badge from the selected month's list.
+For any cell date, call `Triennial.ForDate`. Return `AllAbrv`, or `""` when there is no match. Look up the cell's own date, including a Saturday that is only visible as padding from an adjacent month. That padding Saturday has detail text and does not get a badge from the selected month's list.
 
 `AllAbrv` joins these parts with `"; "`:
 
