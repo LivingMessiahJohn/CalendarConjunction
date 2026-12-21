@@ -11,7 +11,7 @@
 		{
 			<div class="weekday">@name</div>
 		}
-		<div class="weekday print-parasha-head d-none d-print-block">Parasha</div>
+		<div class="weekday print-parasha-head d-none d-lg-block d-print-block">Parasha</div>
 	</div>
 
 	<div class="days">
@@ -271,6 +271,10 @@
 			<span class="label-xs">@item.TextXs</span>
 			<span class="label-sm">@item.Text</span>
 		}
+		@if (item.MoonId is int moonId)
+		{
+			<span class="rk-moon-id">@($" {moonId}")</span>
+		}
 		@if (!string.IsNullOrEmpty(item.Icon))
 		{
 			<i class="@item.Icon ms-1" aria-hidden="true"></i>
@@ -336,7 +340,8 @@
 		var marks = new List<CornerMark>();
 		foreach (var sabbath in HighSabbaths(day))
 		{
-			marks.Add(new CornerMark(CornerBadge(sabbath.Text, icon: false, sabbath.Css), null, sabbath.Text, sabbath.Title, sabbath.TitleXs));
+			var moonId = sabbath.Text == EventFlag.RoshKodesh.Title ? day.MoonId : null;
+			marks.Add(new CornerMark(CornerBadge(sabbath.Text, icon: false, sabbath.Css), null, sabbath.Text, sabbath.Title, sabbath.TitleXs, moonId));
 		}
 
 		if (OmerEdge(date) is { } omer)
@@ -555,7 +560,7 @@
 		IReadOnlyList<CornerMark> Erev,
 		IReadOnlyList<CornerMark> Overlay);
 
-	private sealed record CornerMark(string Css, string? Icon, string? Text, string Title, string? TextXs = null);
+	private sealed record CornerMark(string Css, string? Icon, string? Text, string Title, string? TextXs = null, int? MoonId = null);
 
 	private sealed record HighSabbath(string Css, string? Icon, string Text, string Title, string? TitleXs);
 

@@ -1,6 +1,6 @@
 @using RCL.Features.Parasha.Enums
 
-<div class="print-parasha-week d-none d-print-flex @(ShowTopBorder ? "print-parasha-first" : null)" aria-label="@AriaLabel">
+<div class="print-parasha-week d-none d-lg-flex d-print-flex @(ShowTopBorder ? "print-parasha-first" : null)" aria-label="@AriaLabel">
 	@if (reading is not null)
 	{
 		<span class="print-parasha-torah">@reading.TorahAbrv.Trim()</span>

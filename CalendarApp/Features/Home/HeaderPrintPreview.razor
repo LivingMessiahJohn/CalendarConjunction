@@ -6,11 +6,13 @@
 		{
 			<span class="fs-4 badge bg-pink">@PrevMonthName</span>
 		}
+		<HebrewYear Year="PrevYear" MoonId="PrevMoonId" Earlier="true" />
 	</div>
 
 	<span class="fs-3">@CurrentDate.ToString("MMMM yyyy")</span>
 
 	<div class="print-side print-side-end">
+		<HebrewYear Year="NextYear" MoonId="NextMoonId" Earlier="false" />
 		@if (!string.IsNullOrEmpty(NextMonthName))
 		{
 			<span class="fs-4 badge bg-purple">@NextMonthName</span>
@@ -24,11 +26,19 @@
 
 	private string? PrevMonthName;
 	private string? NextMonthName;
+	private int? PrevYear;
+	private int? NextYear;
+	private int? PrevMoonId;
+	private int? NextMoonId;
 
 	protected override void OnParametersSet()
 	{
 		var labels = HebrewCalendar.LabelsFor(CurrentDate);
 		PrevMonthName = labels.Earlier;
 		NextMonthName = labels.Later;
+		PrevYear = labels.EarlierYear;
+		NextYear = labels.LaterYear;
+		PrevMoonId = labels.EarlierMoonId;
+		NextMoonId = labels.LaterMoonId;
 	}
 }
