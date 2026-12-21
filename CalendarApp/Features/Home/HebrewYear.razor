@@ -1,0 +1,23 @@
+@using System.Globalization
+
+@if (Year is int year)
+{
+	var text = Format(year, MoonId);
+	<span class="hebrew-year @(Earlier ? "hebrew-year-earlier" : "hebrew-year-later") @CssClass"
+				title="Hebrew year @text">@text</span>
+}
+
+@code {
+	[Parameter] public int? Year { get; set; }
+
+	[Parameter] public int? MoonId { get; set; }
+
+	[Parameter] public bool Earlier { get; set; }
+
+	[Parameter] public string? CssClass { get; set; }
+
+	private static string Format(int year, int? moonId) =>
+		moonId is int id
+			? string.Create(CultureInfo.InvariantCulture, $"{year}-{id}")
+			: year.ToString(CultureInfo.InvariantCulture);
+}

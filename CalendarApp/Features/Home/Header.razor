@@ -1,26 +1,47 @@
-﻿@using CalendarApp.Features.Home.Navigation
+﻿@using CalendarApp.Features.Home.Data
+@using CalendarApp.Features.Home.Navigation
 @using NavEnums = CalendarApp.Features.Home.Navigation.Enums
 
 @inject ILogger<Index> Logger
 
 
-<div class="d-flex justify-content-between align-items-center px-0 mb-3">
-	<PreviousOrNextButton CurrentDate="CurrentDate"
-												Direction=NavEnums.Direction.Previous
-												OnDateSelected="ReturnedDateSelected" />
+<div class="month-nav">
+	<div class="month-nav-side">
+		<PreviousOrNextButton CurrentDate="CurrentDate"
+													Direction=NavEnums.Direction.Previous
+													OnDateSelected="ReturnedDateSelected" />
+		<HebrewYear Year="EarlierYear" MoonId="EarlierMoonId" Earlier="true" CssClass="d-none d-sm-inline" />
+	</div>
 
 	<div class="d-flex align-items-center">
 		<Title CurrentDate="CurrentDate" OnDateChanged="ReturnedDateSelected" />
 	</div>
 
-	<PreviousOrNextButton CurrentDate="CurrentDate"
-												Direction=NavEnums.Direction.Next
-												OnDateSelected="ReturnedDateSelected" />
+	<div class="month-nav-side month-nav-end">
+		<HebrewYear Year="LaterYear" MoonId="LaterMoonId" Earlier="false" CssClass="d-none d-sm-inline" />
+		<PreviousOrNextButton CurrentDate="CurrentDate"
+													Direction=NavEnums.Direction.Next
+													OnDateSelected="ReturnedDateSelected" />
+	</div>
 </div>
 
 @code {
 	[Parameter, EditorRequired] public DateOnly CurrentDate { get; set; }
 	[Parameter, EditorRequired] public EventCallback<DateOnly> OnDateChanged { get; set; }
+
+	private int? EarlierYear;
+	private int? LaterYear;
+	private int? EarlierMoonId;
+	private int? LaterMoonId;
+
+	protected override void OnParametersSet()
+	{
+		var labels = HebrewCalendar.LabelsFor(CurrentDate);
+		EarlierYear = labels.EarlierYear;
+		LaterYear = labels.LaterYear;
+		EarlierMoonId = labels.EarlierMoonId;
+		LaterMoonId = labels.LaterMoonId;
+	}
 
 	private void ReturnedDateSelected(DateOnly date)
 	{

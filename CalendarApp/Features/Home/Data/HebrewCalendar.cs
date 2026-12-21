@@ -17,7 +17,7 @@ public static class HebrewCalendar
 			return day;
 		}
 
-		return new HebrewDay(date, null, null, null, NoEvents, NoCounts);
+		return new HebrewDay(date, null, null, null, null, NoEvents, NoCounts);
 	}
 
 	public static MonthLabels LabelsFor(DateOnly date)
@@ -28,10 +28,23 @@ public static class HebrewCalendar
 		}
 
 		var names = new List<string>();
+		int? earlierYear = null;
+		int? laterYear = null;
+		int? earlierMoonId = null;
+		int? laterMoonId = null;
 		var daysInMonth = DateTime.DaysInMonth(date.Year, date.Month);
 		for (var dayNumber = 1; dayNumber <= daysInMonth; dayNumber++)
 		{
-			var name = For(new DateOnly(date.Year, date.Month, dayNumber)).MonthName;
+			var day = For(new DateOnly(date.Year, date.Month, dayNumber));
+			if (day.HebrewYear is int year)
+			{
+				earlierYear ??= year;
+				earlierMoonId ??= day.MoonId;
+				laterYear = year;
+				laterMoonId = day.MoonId;
+			}
+
+			var name = day.MonthName;
 			if (name is null)
 			{
 				continue;
@@ -45,7 +58,7 @@ public static class HebrewCalendar
 
 		if (names.Count == 0)
 		{
-			return default;
+			return new MonthLabels(null, null, earlierYear, laterYear, earlierMoonId, laterMoonId);
 		}
 
 		if (names.Count == 1)
@@ -53,13 +66,13 @@ public static class HebrewCalendar
 			var first = For(new DateOnly(date.Year, date.Month, 1));
 			if (first.MonthName == names[0] && first.Yom is > 1)
 			{
-				return new MonthLabels(names[0], null);
+				return new MonthLabels(names[0], null, earlierYear, laterYear, earlierMoonId, laterMoonId);
 			}
 
-			return new MonthLabels(null, names[0]);
+			return new MonthLabels(null, names[0], earlierYear, laterYear, earlierMoonId, laterMoonId);
 		}
 
-		return new MonthLabels(names[0], names[^1]);
+		return new MonthLabels(names[0], names[^1], earlierYear, laterYear, earlierMoonId, laterMoonId);
 	}
 
 	// A date in [span.Date, span.NextDate) takes that moon. A gap has no Hebrew month.
@@ -90,6 +103,7 @@ public static class HebrewCalendar
 					date,
 					span?.Year,
 					span?.Month.Name,
+					span?.Month.Value,
 					span is null ? null : date.DayNumber - span.Date.DayNumber + 1,
 					row?.Events ?? NoEvents,
 					row?.Counts ?? NoCounts));
