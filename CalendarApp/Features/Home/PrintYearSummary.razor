@@ -1,0 +1,91 @@
+@page "/{Year:int}/summary"
+
+<PageTitle>@Title</PageTitle>
+
+@if (!PrintYearSummaryData.IsYearInRange(Year))
+{
+	<Alert AlertType="alert-danger">Year @Year is out of range</Alert>
+}
+else
+{
+	<div class="print-year-summary">
+		<h1 class="summary-title">@Title</h1>
+		<div class="summary-columns">
+			<table class="summary-table">
+				<thead>
+					<tr>
+						<th class="text-start">Erev</th>
+						<th class="text-start">Feasts</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var feast in Feasts)
+					{
+						<tr>
+							<td class="text-start summary-erev">@feast.DateText</td>
+							<td class="text-start">
+								<div class="summary-marks d-flex justify-content-start align-items-center flex-wrap">
+									<span class="@feast.IconCss" title="@feast.Title">
+										<i class="@feast.Icon" aria-hidden="true"></i>
+									</span>
+									<span class="@feast.TitleCss">@feast.Title</span>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+
+			<table class="summary-table">
+				<thead>
+					<tr>
+						<th class="text-center">Erev</th>
+						<th class="text-center">Rosh Kodesh</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var moon in Moons)
+					{
+						<tr>
+							<td class="text-center summary-erev">@moon.DateText</td>
+							<td>
+								<div class="summary-marks d-flex justify-content-center align-items-center flex-wrap">
+									<span class="@moon.IconCss" title="@moon.Title">
+										<i class="@moon.Icon" aria-hidden="true"></i>
+									</span>
+									<span class="@moon.TitleCss">
+										@moon.Title
+										<span class="rk-moon-id">@($" {moon.MoonId}")</span>
+									</span>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+}
+
+@code {
+	[Parameter] public int Year { get; set; }
+
+	private string Title { get; set; } = "";
+	private IReadOnlyList<PrintYearSummaryFeast> Feasts { get; set; } = [];
+	private IReadOnlyList<PrintYearSummaryMoon> Moons { get; set; } = [];
+
+	protected override void OnParametersSet()
+	{
+		if (!PrintYearSummaryData.IsYearInRange(Year))
+		{
+			Title = $"{Year}";
+			Feasts = [];
+			Moons = [];
+			return;
+		}
+
+		Title = PrintYearSummaryData.Title(Year);
+		Feasts = PrintYearSummaryData.Feasts(Year);
+		Moons = PrintYearSummaryData.RoshKodesh(Year);
+	}
+}

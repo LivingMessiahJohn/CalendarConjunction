@@ -85,40 +85,28 @@ public static class Program
 		for (var month = 1; month <= 12; month++)
 		{
 			var url = $"{options.BaseUrl}/{options.GregorianYear}/{month}";
-			await page.GotoAsync(url, new()
-			{
-				WaitUntil = WaitUntilState.DOMContentLoaded,
-				Timeout = 30_000
-			});
-			await page.WaitForSelectorAsync(".days .day-cell", new() { Timeout = 20_000 });
-			await page.EvaluateAsync("() => document.fonts.ready");
-			await Task.Delay(800);
+			await GotoPrintReady(page, url, ".days .day-cell");
 
 			var cells = await page.Locator(".days .day-cell").CountAsync();
 			var parasha = await page.Locator(".print-parasha-week .print-parasha-torah").CountAsync();
 			var file = Path.Combine(options.OutputDir, $"{options.GregorianYear}-{month:00}.pdf");
-			await page.PdfAsync(new()
-			{
-				Path = file,
-				Format = "Letter",
-				Landscape = true,
-				PrintBackground = true,
-				DisplayHeaderFooter = false,
-				Margin = new()
-				{
-					Top = "0.28in",
-					Bottom = "0.28in",
-					Left = "0.3in",
-					Right = "0.3in"
-				}
-			});
+			await WritePdf(page, file);
 
 			monthFiles.Add(file);
 			Console.WriteLine($"{options.GregorianYear}-{month:00} cells={cells} parasha={parasha} {file}");
 		}
 
+		var summaryUrl = $"{options.BaseUrl}/{options.GregorianYear}/summary";
+		await GotoPrintReady(page, summaryUrl, ".print-year-summary");
+		var feastRows = await page.Locator(".summary-table").Nth(0).Locator("tbody tr").CountAsync();
+		var moonRows = await page.Locator(".summary-table").Nth(1).Locator("tbody tr").CountAsync();
+		var summaryFile = Path.Combine(options.OutputDir, $"{options.GregorianYear}-summary.pdf");
+		await WritePdf(page, summaryFile);
+		Console.WriteLine($"{options.GregorianYear}-summary feasts={feastRows} rosh-kodesh={moonRows} {summaryFile}");
+
 		var combined = Path.Combine(options.OutputDir, $"{options.GregorianYear}-calendar.pdf");
 		var pages = AssemblePages(monthFiles, inserts);
+		pages.Add(summaryFile);
 		WriteCombined(pages, combined, options.GregorianYear);
 		for (var i = 0; i < pages.Count; i++)
 		{
@@ -213,6 +201,35 @@ public static class Program
 		}
 	}
 
+	private static async Task GotoPrintReady(IPage page, string url, string waitSelector)
+	{
+		await page.GotoAsync(url, new()
+		{
+			WaitUntil = WaitUntilState.DOMContentLoaded,
+			Timeout = 30_000
+		});
+		await page.WaitForSelectorAsync(waitSelector, new() { Timeout = 20_000 });
+		await page.EvaluateAsync("() => document.fonts.ready");
+		await Task.Delay(800);
+	}
+
+	private static Task WritePdf(IPage page, string file) =>
+		page.PdfAsync(new()
+		{
+			Path = file,
+			Format = "Letter",
+			Landscape = true,
+			PrintBackground = true,
+			DisplayHeaderFooter = false,
+			Margin = new()
+			{
+				Top = "0.28in",
+				Bottom = "0.28in",
+				Left = "0.3in",
+				Right = "0.3in"
+			}
+		});
+
 	private static async Task<IBrowser> LaunchChromium(IPlaywright playwright)
 	{
 		try
@@ -280,7 +297,8 @@ public static class Program
 	{
 		public static string Usage =>
 			$"""
-			Print CalendarApp months for one Gregorian year as landscape letter PDFs.
+			Print CalendarApp months for one Gregorian year as landscape letter PDFs,
+			then append the year summary as the last page.
 			CalendarApp must already be running on --base-url.
 
 			Usage:
