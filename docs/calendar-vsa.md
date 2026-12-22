@@ -47,6 +47,7 @@ CalendarApp/
     Home/Index.razor             /
     Home/FooterParashaCard.razor Saturday parasha rows for the month on screen
     Home/PrintParashaWeek.razor  print-only Torah, Haftorah, Brit beside each Saturday
+    Home/PrintYearSummary.razor  /{year}/summary print last-page feast and Rosh Kodesh tables
     Home/Data/HebrewCalendar.cs  month grid for YearHelper.MinDate through MaxDate
     About/Index.razor            /about
     Constellations/Index.razor   /constellations
