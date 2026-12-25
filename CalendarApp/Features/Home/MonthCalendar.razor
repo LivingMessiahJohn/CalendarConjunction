@@ -476,6 +476,7 @@
 		title == EventFlag.Shavuot.Title
 		|| title == EventFlag.YomTeruah.Title
 		|| title == EventFlag.YomKippur.Title
+		|| title == EventFlag.Purim.Title
 		|| title == EventFlag.RoshKodesh.Title;
 
 	private static bool IsCornerEvent(string title) =>
@@ -483,6 +484,7 @@
 		|| title == EventFlag.Shavuot.Title
 		|| title == EventFlag.YomTeruah.Title
 		|| title == EventFlag.YomKippur.Title
+		|| title == EventFlag.Purim.Title
 		|| title == EventFlag.Matzot.Title
 		|| title == EventFlag.Sukkot.Title
 		|| title == EventFlag.Hanukkah.Title
@@ -517,7 +519,7 @@
 			&& total > 0;
 	}
 
-	// Title badges use the outlined pair. The evening icon uses the filled pair.
+	// Sabbath day-of titles use the outlined pair; Hanukkah titles are filled. Evening icons use the filled pair.
 	private static string CornerBadge(string title, bool icon, string? fallback = null)
 	{
 		var pair = FeastGroupBadgeColor.ForTitle(title);

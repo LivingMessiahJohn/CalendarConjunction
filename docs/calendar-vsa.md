@@ -47,7 +47,7 @@ CalendarApp/
     Home/Index.razor             /
     Home/FooterParashaCard.razor Saturday parasha rows for the month on screen
     Home/PrintParashaWeek.razor  print-only Torah, Haftorah, Brit beside each Saturday
-    Home/PrintYearSummary.razor  /{year}/summary print last-page feast and Rosh Kodesh tables
+    Home/PrintYearSummary.razor  /{year}/summary print last-page feast and Rosh Kodesh tables (Nav.PrintYearSummary links to /2027/summary)
     Home/Data/HebrewCalendar.cs  month grid for YearHelper.MinDate through MaxDate
     About/Index.razor            /about
     Constellations/Index.razor   /constellations
@@ -71,7 +71,7 @@ CalendarApp/
 | `Components/Pages/MonthDaysDiff.razor` | `Features/MonthDaysDiff/Index.razor` | Route `/MonthDaysDiff` |
 | `Components/Pages/PageHeader.razor` | `Components/PageHeader.razor` | Home, About, Constellations, and Month Days Diff render it. It takes `Nav`, a CalendarApp type. |
 | `Components/TableTemplate.razor`, `Components/SelectorDropDown.razor` | `RCL/Components/` | Used across features, no CalendarApp types. `LoadingComponent.razor` is there too. |
-| (new) | `Enums/Nav.cs` | SmartEnum of every `@page` route. `PageHeader` reads its title and icon. |
+| (new) | `Enums/Nav.cs` | SmartEnum of every `@page` route. `PageHeader` reads its title and icon. `PrintYearSummary` is `/2027/summary`, title Year Summary, icon `fa-solid fa-print`. |
 | `Components/DatePickerFilterModal.razor` | unchanged | Home and Month Days Diff both open it, and it uses `YearHelper` |
 | `Components/Pages/Error.razor`, `NotFound.razor`, `Layout/`, `App.razor`, `Routes.razor` | unchanged | Host shell. `Routes.razor` still binds `Pages.NotFound`. |
 | `Enums/`, `Constants/`, `Models/CalendarGridRow.cs`, `Models/MonthSpan.cs`, `Services/ConstantCalendar.cs` | unchanged | Planner and Month Days Diff use this calendar data. Home's month grid reads it through `Features/Home/Data/HebrewCalendar.cs` |
