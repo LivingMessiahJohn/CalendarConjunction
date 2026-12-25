@@ -19,6 +19,7 @@ public static class FeastGroupBadgeColor  // GroupColor
 		new(StringComparer.Ordinal)
 		{
 			[FeastDay.Hanukkah.Title] = Hanukkah,
+			[FeastDay.Purim.Title] = Purim,
 			[FeastDay.Matzot.Title] = Matzot,
 			[FeastDay.Shavuot.Title] = Shavuot,
 			[FeastDay.YomTeruah.Title] = YomTeruah,
@@ -36,17 +37,17 @@ public static class FeastGroupBadgeColor  // GroupColor
 	private static string Subtle(string background, string ink = "text-black-50") =>
 		$"badge bg-{background}-subtle {ink}";
 
-	// Winter Season
-	public static readonly BadgePair Hanukkah = new(Filled("info", "text-black"), Outline("info", "text-black"));
+	// Winter Season — Hanukkah is not a sabbath, so the title uses a filled background, not an outline.
+	public static readonly BadgePair Hanukkah = new(Filled("info", "text-black"), Filled("info", "text-black"));
 	public static readonly string MenorahCount = Subtle("info");
-	public static readonly string Purim = Filled("danger");
+	public static readonly BadgePair Purim = new(Filled("danger"), Filled("danger"));
 
 	// Passover Season
 	public static readonly BadgePair Matzot = new(Filled("warning", "text-black"), Outline("warning", "text-black"));
 	public static readonly string UnleavenedBreadCount = Subtle("warning", "text-black");
 
 	public static readonly BadgePair Shavuot = new(Filled("primary", "text-white"), Outline("primary", "text-dark"));
-	public static readonly string Omer = Subtle("primary");
+	public static readonly string Omer = Subtle("primary", "text-black");
 
 	// Fall Season
 	public static readonly BadgePair YomTeruah = new(Filled("info", "text-black"), Outline("info", "text-black"));
@@ -134,7 +135,7 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string Details => "Tradition is to read the book of Esther; date determined by Rabbinic sources";
 		public override string Title => nameof(Id.Purim);
 		public override string Icon => "fas fa-dice";  // far fa-square
-		public override string BadgeCss => FeastGroupBadgeColor.Purim;
+		public override string BadgeCss => FeastGroupBadgeColor.Purim.Title;
 		public override bool HasCounting => false;
 		public override FeastGroup Group => FeastGroup.Winter;
 		public override int AddDays => 0;
@@ -148,7 +149,7 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string Details => "Select on the 10th of Aviv (Nisan)";
 		public override string Title => "Lamb selected";
 		public override string Icon => "fa-regular fa-hand-point-right"; // fa-solid fa-sheep
-		public override string BadgeCss => FeastGroupBadgeColor.Matzot.Title;
+		public override string BadgeCss => FeastGroupBadgeColor.Matzot.Icon;
 		public override bool HasCounting => true;
 		public override FeastGroup Group => FeastGroup.PassoverSeason;
 		public override int AddDays => PassoverSeasonAddDays.LambSelected; // 10 Nisan
@@ -171,7 +172,7 @@ public abstract class FeastDay : SmartEnum<FeastDay>
 		public override string Details => "The Seder Meal is prepared on the 14th of Aviv. As evening starts, the meal is eaten"; //. Also, this becomes the first day of Unleavened bread
 		public override string Title => "Seder meal";
 		public override string Icon => "fa-solid fa-utensils ";
-		public override string BadgeCss => FeastGroupBadgeColor.Matzot.Title;
+		public override string BadgeCss => FeastGroupBadgeColor.Matzot.Icon;
 		public override bool HasCounting => false;
 		public override FeastGroup Group => FeastGroup.PassoverSeason;
 		public override int AddDays => PassoverSeasonAddDays.Seder; 

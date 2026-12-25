@@ -1,6 +1,8 @@
 @page "/{Year:int}/summary"
 
-<PageTitle>@Title</PageTitle>
+<div class="d-print-none">
+	<PageHeader PageEnum="Nav.PrintYearSummary" PageTitle="@Title" />
+</div>
 
 @if (!PrintYearSummaryData.IsYearInRange(Year))
 {
@@ -10,59 +12,110 @@ else
 {
 	<div class="print-year-summary">
 		<h1 class="summary-title">@Title</h1>
-		<div class="summary-columns">
-			<table class="summary-table">
-				<thead>
-					<tr>
-						<th class="text-start">Erev</th>
-						<th class="text-start">Feasts</th>
-					</tr>
-				</thead>
-				<tbody>
-					@foreach (var feast in Feasts)
-					{
-						<tr>
-							<td class="text-start summary-erev">@feast.DateText</td>
-							<td class="text-start">
-								<div class="summary-marks d-flex justify-content-start align-items-center flex-wrap">
-									<span class="@feast.IconCss" title="@feast.Title">
-										<i class="@feast.Icon" aria-hidden="true"></i>
-									</span>
-									<span class="@feast.TitleCss">@feast.Title</span>
-								</div>
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+		<div class="summary-note">
+			<Alert AlertType="alert-info">
+				The Gregorian dates shown are <strong>erev</strong> (eve of), except @FeastDay.LambSelected.Title and @FeastDay.Seder.Title, which are day of
+			</Alert>
+		</div>
+		<div class="card border-secondary summary-card">
+			<div class="card-body">
+				<div class="summary-columns">
+					<table class="summary-table">
+						<thead>
+							<tr>
+								<th class="text-start">Feasts</th>
+								<th class="text-start">Gregorian</th>
+								<th class="text-start">Hebrew</th>
+								<th class="text-center">Sabbath</th>
+								<th class="text-center" title="Has an extra final sabbath day">
+									<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+									<span class="visually-hidden">Has an extra final sabbath day</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var feast in Feasts)
+							{
+								<tr>
+									<td class="text-start">
+										<div class="summary-marks d-flex justify-content-start align-items-center flex-wrap">
+											<span class="@feast.IconCss" title="@feast.Title">
+												<i class="@feast.Icon" aria-hidden="true"></i>
+											</span>
+											<span class="@feast.TitleCss">@feast.Title@(feast.Count is int count ? $" {count}" : "")</span>
+										</div>
+									</td>
+									<td class="text-start summary-erev"><strong>@feast.DateText</strong></td>
+									<td class="text-start">
+										<div class="summary-hebrew">
+											@if (!string.IsNullOrEmpty(feast.HebrewMonth))
+											{
+												<span>@feast.HebrewMonth</span>
+											}
+											@if (feast.Yom is int yom)
+											{
+												<span class="yom-badge badge bg-summary" title="Hebrew day @yom">@yom</span>
+											}
+										</div>
+									</td>
+									<td class="text-center summary-flag">
+										@if (feast.IsSabbath)
+										{
+											<i class="fa-solid fa-check" title="Sabbath" aria-label="Sabbath"></i>
+										}
+									</td>
+									<td class="text-center summary-extra">
+										@if (feast.LastSabbathYom is int lastYom)
+										{
+											<span class="yom-badge badge bg-summary" title="Last sabbath, Hebrew day @lastYom">@lastYom</span>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
 
-			<table class="summary-table">
-				<thead>
-					<tr>
-						<th class="text-center">Erev</th>
-						<th class="text-center">Rosh Kodesh</th>
-					</tr>
-				</thead>
-				<tbody>
-					@foreach (var moon in Moons)
-					{
-						<tr>
-							<td class="text-center summary-erev">@moon.DateText</td>
-							<td>
-								<div class="summary-marks d-flex justify-content-center align-items-center flex-wrap">
-									<span class="@moon.IconCss" title="@moon.Title">
-										<i class="@moon.Icon" aria-hidden="true"></i>
-									</span>
-									<span class="@moon.TitleCss">
-										@moon.Title
-										<span class="rk-moon-id">@($" {moon.MoonId}")</span>
-									</span>
-								</div>
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+					<div class="summary-divider" role="separator" aria-orientation="vertical"></div>
+
+					<table class="summary-table">
+						<thead>
+							<tr>
+								<th class="text-start">New Moon</th>
+								<th class="text-start">Gregorian</th>
+								<th class="text-start">Hebrew</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var moon in Moons)
+							{
+								<tr>
+									<td class="text-start">
+										<div class="summary-marks d-flex justify-content-start align-items-center flex-wrap">
+											<span class="@moon.IconCss" title="@moon.Title">
+												<i class="@moon.Icon" aria-hidden="true"></i>
+											</span>
+											<span class="@moon.TitleCss">
+												@moon.Title
+												<span class="rk-moon-id">@($" {moon.MoonId}")</span>
+											</span>
+										</div>
+									</td>
+									<td class="text-start summary-erev"><strong>@moon.DateText</strong></td>
+									<td class="text-start">
+										<div class="summary-hebrew">
+											@if (!string.IsNullOrEmpty(moon.MonthName))
+											{
+												<span>@moon.MonthName</span>
+											}
+											<span class="yom-badge badge bg-summary" title="Hebrew day @moon.Yom">@moon.Yom</span>
+										</div>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
 		</div>
 	</div>
 }

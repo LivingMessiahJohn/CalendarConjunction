@@ -8,16 +8,18 @@ public abstract class Nav : SmartEnum<Nav>
 	private static class Id
 	{
 		internal const int Home = 1;
-		internal const int Planner = 2;
-		internal const int Roshkodesh = 3;
-		internal const int Constellations = 4;
-		internal const int MonthDaysDiff = 5;
-		internal const int About = 6;
+		internal const int PrintYearSummary = 2;
+		internal const int Planner = 3;
+		internal const int Roshkodesh = 4;
+		internal const int Constellations = 5;
+		internal const int MonthDaysDiff = 6;
+		internal const int About = 7;
 	}
 	#endregion
 
 	#region Declared Public Instances
 	public static readonly Nav Home = new HomeSE();
+	public static readonly Nav PrintYearSummary = new PrintYearSummarySE();
 	public static readonly Nav Planner = new PlannerSE();
 	public static readonly Nav Roshkodesh = new RoshkodeshSE();
 	public static readonly Nav Constellations = new ConstellationsSE();
@@ -46,6 +48,16 @@ public abstract class Nav : SmartEnum<Nav>
 		public override string Title => "Calendar";
 		public override string Icon => "far fa-calendar-alt";
 		public override int Sort => Id.Home;
+		//public override bool Disabled => false;
+	}
+
+	private sealed class PrintYearSummarySE : Nav
+	{
+		public PrintYearSummarySE() : base($"{nameof(Id.PrintYearSummary)}", Id.PrintYearSummary) { }
+		public override string Index => "/2027/summary";
+		public override string Title => "Year Summary";
+		public override string Icon => "fa-solid fa-print";
+		public override int Sort => Id.PrintYearSummary;
 		//public override bool Disabled => false;
 	}
 
