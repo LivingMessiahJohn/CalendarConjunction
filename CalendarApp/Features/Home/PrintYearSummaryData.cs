@@ -39,29 +39,16 @@ public static class PrintYearSummaryData
 					continue;
 				}
 
-				if (feast == FeastDay.Omer)
+				if (CountEdges(feast) is { } edges)
 				{
 					AddCountEdges(
 						rows,
 						year,
 						feast,
 						date,
-						DayCount.Omer.TotalDays,
-						OmerBeginsIcon,
-						OmerEndsIcon);
-					continue;
-				}
-
-				if (feast == FeastDay.Hanukkah)
-				{
-					AddCountEdges(
-						rows,
-						year,
-						feast,
-						date,
-						DayCount.MenorahCount.TotalDays,
-						feast.Icon,
-						feast.Icon);
+						edges.TotalDays,
+						edges.StartIcon,
+						edges.EndIcon);
 					continue;
 				}
 
@@ -77,6 +64,7 @@ public static class PrintYearSummaryData
 
 		return rows
 			.OrderBy(row => row.Date)
+			.ThenBy(row => row.Title == FeastDay.Seder.Title ? 0 : 1)
 			.ThenBy(row => row.Title, StringComparer.Ordinal)
 			.ToList();
 	}
@@ -107,6 +95,7 @@ public static class PrintYearSummaryData
 			rows.Add(new PrintYearSummaryMoon(
 				erev,
 				DateText(erev),
+				DateTextShort(erev),
 				EventFlag.RoshKodesh.Title,
 				EventFlag.RoshKodesh.Icon,
 				pair.Icon,
@@ -122,22 +111,17 @@ public static class PrintYearSummaryData
 	private static PrintYearSummaryFeast ToFeast(FeastDay feast, DateOnly date)
 	{
 		var (iconCss, titleCss) = BadgeCss(feast);
-		var extraDays = ExtraDays(feast);
-		var lastSabbathYom = LastSabbathYom(feast, date);
 		var day = HomeCalendar.For(date);
 		return new PrintYearSummaryFeast(
 			date,
 			DateText(date),
+			DateTextShort(date),
 			feast.Title,
 			feast.Icon,
 			iconCss,
 			titleCss,
 			HebrewMonthName(day),
 			day.Yom,
-			IsHighSabbath(feast),
-			lastSabbathYom is not null,
-			extraDays,
-			lastSabbathYom,
 			null);
 	}
 
@@ -170,17 +154,39 @@ public static class PrintYearSummaryData
 		return new PrintYearSummaryFeast(
 			date,
 			DateText(date),
+			DateTextShort(date),
 			feast.Title,
 			icon,
 			iconCss,
 			titleCss,
 			HebrewMonthName(day),
 			day.Yom,
-			false,
-			false,
-			ExtraDays(feast),
-			null,
 			count);
+	}
+
+	private static (int TotalDays, string StartIcon, string EndIcon)? CountEdges(FeastDay feast)
+	{
+		if (feast == FeastDay.Omer)
+		{
+			return (DayCount.Omer.TotalDays, OmerBeginsIcon, OmerEndsIcon);
+		}
+
+		if (feast == FeastDay.Matzot)
+		{
+			return (DayCount.Matzot.TotalDays, feast.Icon, feast.Icon);
+		}
+
+		if (feast == FeastDay.Sukkot)
+		{
+			return (DayCount.Sukkot.TotalDays, feast.Icon, feast.Icon);
+		}
+
+		if (feast == FeastDay.Hanukkah)
+		{
+			return (DayCount.MenorahCount.TotalDays, feast.Icon, feast.Icon);
+		}
+
+		return null;
 	}
 
 	private static (string IconCss, string TitleCss) BadgeCss(FeastDay feast)
@@ -197,48 +203,6 @@ public static class PrintYearSummaryData
 	private static bool ShowsOnDayOf(FeastDay feast) =>
 		feast == FeastDay.LambSelected || feast == FeastDay.Seder;
 
-	private static bool IsHighSabbath(FeastDay feast) =>
-		feast == FeastDay.Matzot
-		|| feast == FeastDay.Shavuot
-		|| feast == FeastDay.YomTeruah
-		|| feast == FeastDay.YomKippur
-		|| feast == FeastDay.Sukkot;
-
-	private static int ExtraDays(FeastDay feast)
-	{
-		if (feast == FeastDay.Matzot)
-		{
-			return DayCount.Matzot.TotalDays;
-		}
-
-		if (feast == FeastDay.Sukkot)
-		{
-			return DayCount.Sukkot.TotalDays;
-		}
-
-		if (feast == FeastDay.Hanukkah)
-		{
-			return DayCount.MenorahCount.TotalDays;
-		}
-
-		return 0;
-	}
-
-	private static int? LastSabbathYom(FeastDay feast, DateOnly date)
-	{
-		if (feast == FeastDay.Matzot)
-		{
-			return HomeCalendar.For(date.AddDays(DayCount.Matzot.TotalDays - 1)).Yom;
-		}
-
-		if (feast == FeastDay.Sukkot)
-		{
-			return HomeCalendar.For(date.AddDays(DayCount.Sukkot.TotalDays - 1)).Yom;
-		}
-
-		return null;
-	}
-
 	private static DateOnly ErevOf(DateOnly dayOf) => dayOf.AddDays(-1);
 
 	private static string MoonName(int moonId) =>
@@ -249,26 +213,27 @@ public static class PrintYearSummaryData
 
 	private static string DateText(DateOnly date) =>
 		date.ToString("MMMM d", CultureInfo.InvariantCulture);
+
+	private static string DateTextShort(DateOnly date) =>
+		date.ToString("MMM d", CultureInfo.InvariantCulture);
 }
 
 public sealed record PrintYearSummaryFeast(
 	DateOnly Date,
 	string DateText,
+	string DateTextShort,
 	string Title,
 	string Icon,
 	string IconCss,
 	string TitleCss,
 	string? HebrewMonth,
 	int? Yom,
-	bool IsSabbath,
-	bool HasExtraDays,
-	int ExtraDays,
-	int? LastSabbathYom,
 	int? Count);
 
 public sealed record PrintYearSummaryMoon(
 	DateOnly Date,
 	string DateText,
+	string DateTextShort,
 	string Title,
 	string Icon,
 	string IconCss,
