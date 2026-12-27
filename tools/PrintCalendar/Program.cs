@@ -96,7 +96,7 @@ public static class Program
 			Console.WriteLine($"{options.GregorianYear}-{month:00} cells={cells} parasha={parasha} {file}");
 		}
 
-		var summaryUrl = $"{options.BaseUrl}/{options.GregorianYear}/summary";
+		var summaryUrl = $"{options.BaseUrl}/summary/{options.GregorianYear}";
 		await GotoPrintReady(page, summaryUrl, ".print-year-summary");
 		var feastRows = await page.Locator(".summary-table").Nth(0).Locator("tbody tr").CountAsync();
 		var moonRows = await page.Locator(".summary-table").Nth(1).Locator("tbody tr").CountAsync();

@@ -1,6 +1,6 @@
 using RCL.Features.Parasha.Enums;
 
-namespace CalendarApp.Tests;
+namespace CalendarApp.Tests.RCL.Features.Parasha;
 
 public class TriennialForDateTests
 {

@@ -1,20 +1,20 @@
 using CalendarApp.Enums;
-using CalendarApp.Features.Home;
+using CalendarApp.Features.YearSummary;
 
-namespace CalendarApp.Tests;
+namespace CalendarApp.Tests.Features.YearSummary;
 
-public class PrintYearSummaryTests
+public class DataTests
 {
 	[Fact]
 	public void Title_for_2027_spans_hebrew_years_5862_and_5863()
 	{
-		Assert.Equal("2027 | 5862-5863", PrintYearSummaryData.Title(2027));
+		Assert.Equal("2027 | 5862-5863", Data.Title(2027));
 	}
 
 	[Fact]
 	public void Feasts_for_2027_include_first_and_last_count_edges()
 	{
-		var feasts = PrintYearSummaryData.Feasts(2027);
+		var feasts = Data.Feasts(2027);
 
 		Assert.Equal(feasts.Select(row => row.Date), feasts.OrderBy(row => row.Date).Select(row => row.Date));
 
@@ -38,12 +38,12 @@ public class PrintYearSummaryTests
 		Assert.Equal(2, omers.Count);
 		Assert.Equal(new DateOnly(2027, 4, 22), omers[0].Date);
 		Assert.Equal("April 22", omers[0].DateText);
-		Assert.Equal(PrintYearSummaryData.OmerBeginsIcon, omers[0].Icon);
+		Assert.Equal(Data.OmerBeginsIcon, omers[0].Icon);
 		Assert.Equal(Moon.Nisan.FullName, omers[0].HebrewMonth);
 		Assert.Equal(1, omers[0].Count);
 		Assert.Equal(new DateOnly(2027, 6, 10), omers[1].Date);
 		Assert.Equal("June 10", omers[1].DateText);
-		Assert.Equal(PrintYearSummaryData.OmerEndsIcon, omers[1].Icon);
+		Assert.Equal(Data.OmerEndsIcon, omers[1].Icon);
 		Assert.Equal(Moon.Sivan.FullName, omers[1].HebrewMonth);
 		Assert.Equal(DayCount.Omer.TotalDays, omers[1].Count);
 
@@ -94,7 +94,7 @@ public class PrintYearSummaryTests
 	[Fact]
 	public void RoshKodesh_for_2027_includes_hebrew_month_names()
 	{
-		var moons = PrintYearSummaryData.RoshKodesh(2027);
+		var moons = Data.RoshKodesh(2027);
 
 		Assert.Equal(moons.Select(row => row.Date), moons.OrderBy(row => row.Date).Select(row => row.Date));
 		Assert.All(moons, row => Assert.Equal(2027, row.Date.Year));
@@ -113,7 +113,7 @@ public class PrintYearSummaryTests
 	[Fact]
 	public void Feast_title_badges_outline_only_sabbaths()
 	{
-		var feasts = PrintYearSummaryData.Feasts(2027);
+		var feasts = Data.Feasts(2027);
 
 		Assert.False(IsOutlined(TitleCss(feasts, FeastDay.LambSelected.Title)));
 		Assert.False(IsOutlined(TitleCss(feasts, FeastDay.Seder.Title)));
@@ -137,14 +137,14 @@ public class PrintYearSummaryTests
 	}
 
 	[Fact]
-	public void Nav_print_year_summary_links_to_2027()
+	public void Nav_year_summary_links_to_summary()
 	{
-		Assert.Equal("/2027/summary", Nav.PrintYearSummary.Index);
-		Assert.Equal("Year Summary", Nav.PrintYearSummary.Title);
-		Assert.Equal("fa-solid fa-print", Nav.PrintYearSummary.Icon);
+		Assert.Equal("/summary", Nav.YearSummary.Index);
+		Assert.Equal("Year Summary", Nav.YearSummary.Title);
+		Assert.Equal("fa-solid fa-list", Nav.YearSummary.Icon);
 	}
 
-	private static string TitleCss(IReadOnlyList<PrintYearSummaryFeast> feasts, string title) =>
+	private static string TitleCss(IReadOnlyList<FeastRecord> feasts, string title) =>
 		Assert.Single(feasts, row => row.Title == title).TitleCss;
 
 	private static bool IsOutlined(string css) =>

@@ -6,11 +6,33 @@
 	print-color-adjust: exact;
 }
 
+.year-nav {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.year-nav-side {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+.year-nav-end {
+	justify-self: end;
+}
+
 .summary-title {
 	text-align: center;
 	font-size: 1.75rem;
 	font-weight: 600;
-	margin: 0.35rem 0 0.75rem;
+	margin: 0.35rem 0;
+}
+
+.summary-title-xs {
+	display: none;
 }
 
 .summary-note {
@@ -103,6 +125,21 @@
 }
 
 @media (max-width: 575.98px) {
+	.year-nav {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.summary-title-lg {
+		display: none;
+	}
+
+	.summary-title-xs {
+		display: block;
+		font-size: 1.25rem;
+		line-height: 1.25;
+		min-width: 0;
+	}
+
 	.print-year-summary {
 		padding: 0.35rem 0.35rem 1rem;
 	}
@@ -159,6 +196,23 @@
 	.print-year-summary {
 		max-width: none;
 		padding: 0;
+	}
+
+	.year-nav {
+		display: block;
+		margin-bottom: 0.35rem;
+	}
+
+	.year-nav-side {
+		display: none;
+	}
+
+	.summary-title-lg {
+		display: block;
+	}
+
+	.summary-title-xs {
+		display: none;
 	}
 
 	.summary-title {
