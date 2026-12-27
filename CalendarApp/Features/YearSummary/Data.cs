@@ -3,9 +3,9 @@ using CalendarApp.Enums;
 using CalendarApp.Features.Home.Data;
 using HomeCalendar = CalendarApp.Features.Home.Data.HebrewCalendar;
 
-namespace CalendarApp.Features.Home;
+namespace CalendarApp.Features.YearSummary;
 
-public static class PrintYearSummaryData
+public static class Data
 {
 	public const string OmerBeginsIcon = "fa-solid fa-right-from-bracket";
 	public const string OmerEndsIcon = "fa-solid fa-right-to-bracket";
@@ -26,9 +26,9 @@ public static class PrintYearSummaryData
 		return hebrew is int value ? $"{year} | {value}" : $"{year}";
 	}
 
-	public static IReadOnlyList<PrintYearSummaryFeast> Feasts(int year)
+	public static IReadOnlyList<FeastRecord> Feasts(int year)
 	{
-		var rows = new List<PrintYearSummaryFeast>();
+		var rows = new List<FeastRecord>();
 		foreach (var hebrewYear in YearHelper.AnchorYears)
 		{
 			foreach (var feast in FeastDay.List)
@@ -69,9 +69,9 @@ public static class PrintYearSummaryData
 			.ToList();
 	}
 
-	public static IReadOnlyList<PrintYearSummaryMoon> RoshKodesh(int year)
+	public static IReadOnlyList<MoonRecord> RoshKodesh(int year)
 	{
-		var rows = new List<PrintYearSummaryMoon>();
+		var rows = new List<MoonRecord>();
 		var pair = FeastGroupBadgeColor.RoshKodesh;
 		var start = new DateOnly(year, 1, 1);
 		var end = year < YearHelper.MaxDate.Year
@@ -92,7 +92,7 @@ public static class PrintYearSummaryData
 				continue;
 			}
 
-			rows.Add(new PrintYearSummaryMoon(
+			rows.Add(new MoonRecord(
 				erev,
 				DateText(erev),
 				DateTextShort(erev),
@@ -108,11 +108,11 @@ public static class PrintYearSummaryData
 		return rows;
 	}
 
-	private static PrintYearSummaryFeast ToFeast(FeastDay feast, DateOnly date)
+	private static FeastRecord ToFeast(FeastDay feast, DateOnly date)
 	{
 		var (iconCss, titleCss) = BadgeCss(feast);
 		var day = HomeCalendar.For(date);
-		return new PrintYearSummaryFeast(
+		return new FeastRecord(
 			date,
 			DateText(date),
 			DateTextShort(date),
@@ -126,7 +126,7 @@ public static class PrintYearSummaryData
 	}
 
 	private static void AddCountEdges(
-		List<PrintYearSummaryFeast> rows,
+		List<FeastRecord> rows,
 		int year,
 		FeastDay feast,
 		DateOnly startDayOf,
@@ -147,11 +147,11 @@ public static class PrintYearSummaryData
 		}
 	}
 
-	private static PrintYearSummaryFeast ToCountEdge(FeastDay feast, DateOnly date, string icon, int count)
+	private static FeastRecord ToCountEdge(FeastDay feast, DateOnly date, string icon, int count)
 	{
 		var (iconCss, titleCss) = BadgeCss(feast);
 		var day = HomeCalendar.For(date);
-		return new PrintYearSummaryFeast(
+		return new FeastRecord(
 			date,
 			DateText(date),
 			DateTextShort(date),
@@ -218,7 +218,7 @@ public static class PrintYearSummaryData
 		date.ToString("MMM d", CultureInfo.InvariantCulture);
 }
 
-public sealed record PrintYearSummaryFeast(
+public sealed record FeastRecord(
 	DateOnly Date,
 	string DateText,
 	string DateTextShort,
@@ -230,7 +230,7 @@ public sealed record PrintYearSummaryFeast(
 	int? Yom,
 	int? Count);
 
-public sealed record PrintYearSummaryMoon(
+public sealed record MoonRecord(
 	DateOnly Date,
 	string DateText,
 	string DateTextShort,

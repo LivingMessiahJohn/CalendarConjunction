@@ -8,7 +8,7 @@ public abstract class Nav : SmartEnum<Nav>
 	private static class Id
 	{
 		internal const int Home = 1;
-		internal const int PrintYearSummary = 2;
+		internal const int YearSummary = 2;
 		internal const int Planner = 3;
 		internal const int Roshkodesh = 4;
 		internal const int Constellations = 5;
@@ -19,7 +19,7 @@ public abstract class Nav : SmartEnum<Nav>
 
 	#region Declared Public Instances
 	public static readonly Nav Home = new HomeSE();
-	public static readonly Nav PrintYearSummary = new PrintYearSummarySE();
+	public static readonly Nav YearSummary = new YearSummarySE();
 	public static readonly Nav Planner = new PlannerSE();
 	public static readonly Nav Roshkodesh = new RoshkodeshSE();
 	public static readonly Nav Constellations = new ConstellationsSE();
@@ -51,13 +51,13 @@ public abstract class Nav : SmartEnum<Nav>
 		//public override bool Disabled => false;
 	}
 
-	private sealed class PrintYearSummarySE : Nav
+	private sealed class YearSummarySE : Nav
 	{
-		public PrintYearSummarySE() : base($"{nameof(Id.PrintYearSummary)}", Id.PrintYearSummary) { }
-		public override string Index => "/2027/summary";
+		public YearSummarySE() : base($"{nameof(Id.YearSummary)}", Id.YearSummary) { }
+		public override string Index => "/summary";
 		public override string Title => "Year Summary";
-		public override string Icon => "fa-solid fa-print";
-		public override int Sort => Id.PrintYearSummary;
+		public override string Icon => "fa-solid fa-list";
+		public override int Sort => Id.YearSummary;
 		//public override bool Disabled => false;
 	}
 

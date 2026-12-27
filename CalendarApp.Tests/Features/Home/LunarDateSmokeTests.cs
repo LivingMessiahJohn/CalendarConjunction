@@ -1,7 +1,7 @@
 ﻿using CalendarApp.Enums;
 using CalendarApp.Features.Home.Data;
 
-namespace CalendarApp.Tests;
+namespace CalendarApp.Tests.Features.Home;
 
 public class LunarDateSmokeTests
 {

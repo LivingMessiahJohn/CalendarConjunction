@@ -1,0 +1,45 @@
+@namespace CalendarApp.Features.YearSummary
+@using CalendarApp.Features.YearSummary.Enums
+
+@if (!IsEdge)
+{
+	<button type="button" class="btn btn-outline-primary btn-md @Direction.Margin" title="@Direction.Name"
+					@onclick="ButtonClick">
+		<i class="@Direction.Icon"></i>
+	</button>
+}
+else
+{
+	<button type="button" class="btn btn-light btn-md disabled" disabled>
+		<span class="text-black-50"><i class="fas fa-ban"></i></span>
+	</button>
+}
+
+@code {
+	[Parameter, EditorRequired] public int CurrentYear { get; set; }
+	[Parameter, EditorRequired] public Enums.Direction Direction { get; set; }
+	[Parameter, EditorRequired] public EventCallback<int> OnYearSelected { get; set; }
+
+	private bool IsEdge;
+	private int AdjacentYear;
+
+	protected override void OnParametersSet()
+	{
+		var minYear = YearHelper.MinDate.Year;
+		var maxYear = YearHelper.MaxDate.Year;
+		AdjacentYear = Direction == Enums.Direction.Previous ? CurrentYear - 1 : CurrentYear + 1;
+		IsEdge = Direction == Enums.Direction.Previous
+			? CurrentYear <= minYear
+			: CurrentYear >= maxYear;
+	}
+
+	private void ButtonClick()
+	{
+		if (IsEdge)
+		{
+			return;
+		}
+
+		OnYearSelected.InvokeAsync(AdjacentYear);
+	}
+}

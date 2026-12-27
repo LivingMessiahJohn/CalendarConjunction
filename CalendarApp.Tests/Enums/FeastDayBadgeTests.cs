@@ -1,6 +1,6 @@
 using CalendarApp.Enums;
 
-namespace CalendarApp.Tests;
+namespace CalendarApp.Tests.Enums;
 
 public class FeastDayBadgeTests
 {

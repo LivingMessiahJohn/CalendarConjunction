@@ -47,17 +47,27 @@ CalendarApp/
     Home/Index.razor             /
     Home/FooterParashaCard.razor Saturday parasha rows for the month on screen
     Home/PrintParashaWeek.razor  print-only Torah, Haftorah, Brit beside each Saturday
-    Home/PrintYearSummary.razor  /{year}/summary print last-page feast and Rosh Kodesh tables (Nav.PrintYearSummary links to /2027/summary)
     Home/Data/HebrewCalendar.cs  month grid for YearHelper.MinDate through MaxDate
+    YearSummary/Index.razor      /summary and /summary/{year}; year defaults to the current Gregorian year (Nav.YearSummary links to /summary)
+    YearSummary/PreviousOrNextButton.razor  previous and next Gregorian year (icon only); feature-local Enums/Direction
+    YearSummary/Data.cs          feast and Rosh Kodesh rows for that Gregorian year
     About/Index.razor            /about
     Constellations/Index.razor   /constellations
     Constellations/Enums/        ConstellationSign (12 signs + Decans overview image); album Direction
     MonthDaysDiff/Index.razor    /MonthDaysDiff
     Roshkodesh/Index.razor       /roshkodesh
   Enums/  Constants/  Models/  Services/
+
+CalendarApp.Tests/               mirrors CalendarApp and RCL relative paths; no Layout, Components, or Razor copies
+  Features/YearSummary/DataTests.cs
+  Features/Home/LunarDateSmokeTests.cs
+  Enums/FeastDayBadgeTests.cs
+  RCL/Features/Parasha/TriennialForDateTests.cs
 ```
 
 `_Imports.razor` sits next to `CalendarApp.csproj`. A copy under `Components/` would not apply to `Features/`, so there is one file.
+
+`CalendarApp.Tests` namespaces match folders under that project (`CalendarApp.Tests.Features.YearSummary`, `CalendarApp.Tests.RCL.Features.Parasha`). Put a new test next to the production type it covers. Types in `RCL` use the `RCL/` prefix because `CalendarApp.Tests` is the only test project.
 
 ## Where each former page went
 
@@ -71,13 +81,14 @@ CalendarApp/
 | `Components/Pages/MonthDaysDiff.razor` | `Features/MonthDaysDiff/Index.razor` | Route `/MonthDaysDiff` |
 | `Components/Pages/PageHeader.razor` | `Components/PageHeader.razor` | Home, About, Constellations, and Month Days Diff render it. It takes `Nav`, a CalendarApp type. |
 | `Components/TableTemplate.razor`, `Components/SelectorDropDown.razor` | `RCL/Components/` | Used across features, no CalendarApp types. `LoadingComponent.razor` is there too. |
-| (new) | `Enums/Nav.cs` | SmartEnum of every `@page` route. `PageHeader` reads its title and icon. `PrintYearSummary` is `/2027/summary`, title Year Summary, icon `fa-solid fa-print`. |
+| (new) | `Enums/Nav.cs` | SmartEnum of every `@page` route. `PageHeader` reads its title and icon. `YearSummary` is `/summary`, title Year Summary, icon `fa-solid fa-list`. |
+| `Features/Home/PrintYearSummary.razor`, `PrintYearSummary.razor.css`, `PrintYearSummaryData.cs` | `Features/YearSummary/Index.razor`, `Index.razor.css`, `PreviousOrNextButton.razor`, `Data.cs` | Own route `/summary/{Year:int?}`. Missing year uses the current Gregorian year. Tests live at `CalendarApp.Tests/Features/YearSummary/DataTests.cs`. |
 | `Components/DatePickerFilterModal.razor` | unchanged | Home and Month Days Diff both open it, and it uses `YearHelper` |
 | `Components/Pages/Error.razor`, `NotFound.razor`, `Layout/`, `App.razor`, `Routes.razor` | unchanged | Host shell. `Routes.razor` still binds `Pages.NotFound`. |
 | `Enums/`, `Constants/`, `Models/CalendarGridRow.cs`, `Models/MonthSpan.cs`, `Services/ConstantCalendar.cs` | unchanged | Planner and Month Days Diff use this calendar data. Home's month grid reads it through `Features/Home/Data/HebrewCalendar.cs` |
 
-Route URLs were left as they were.
+Keep existing URLs when moving a page. Year Summary is an exception: it moved from `/{year}/summary` to `/summary/{year}` so the year can be omitted and default to the current Gregorian year.
 
 ## Adding another feature
 
-Run `/calendar-vsa`, or ask to add a page. The skill tells the agent to put the route in `CalendarApp/Features/<Feature>/`, to put a shared host-agnostic component in `RCL/Components`, and to register a feature service with an `Add*` extension called from `Program.cs`. No feature has a service yet, so `Program.cs` has no `Add*` call. Update the tree in this file when a feature or a shared component is added.
+Run `/calendar-vsa`, or ask to add a page. The skill tells the agent to put the route in `CalendarApp/Features/<Feature>/`, to put a shared host-agnostic component in `RCL/Components`, and to register a feature service with an `Add*` extension called from `Program.cs`. No feature has a service yet, so `Program.cs` has no `Add*` call. Update the tree in this file when a feature or a shared component is added. Put tests in `CalendarApp.Tests` at the same relative path as the type they cover.
