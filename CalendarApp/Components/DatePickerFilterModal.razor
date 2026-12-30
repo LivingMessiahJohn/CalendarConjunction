@@ -1,4 +1,4 @@
-@if (Visible)
+﻿@if (Visible)
 {
 	<div @ref="modal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="year-filter-title" @onclick="Close" @onkeydown="OnKeyDown">
 		<div class="modal-dialog modal-lg modal-dialog-centered" @onclick:stopPropagation="true">
@@ -11,7 +11,7 @@
 					<div class="row g-2 align-items-end">
 						<div class="col-auto">
 							<SelectorDropDown T="int"
-																Options="YearHelper.HebrewYears"
+																Options="YearOptions"
 																SelectedOption="Selection"
 																SelectedOptionChanged="OnYearChanged"
 																OptionLabel="FormatYear"
@@ -36,11 +36,17 @@
 	[Parameter] public EventCallback Closed { get; set; }
 	[Parameter] public int Selection { get; set; }
 	[Parameter] public EventCallback<int> FilterChanged { get; set; }
+	[Parameter] public IReadOnlyList<int>? Years { get; set; }
+	[Parameter] public Func<int, string>? YearLabel { get; set; }
 
 	private ElementReference modal;
 	private bool focused;
 
-	private static string FormatYear(int year) => $"{year} - {YearHelper.GetGregorianYear(year)}";
+	private IReadOnlyList<int> YearOptions => Years ?? YearHelper.HebrewYears;
+
+	private string FormatYear(int year) => YearLabel is null
+		? $"{year} - {YearHelper.GetGregorianYear(year)}"
+		: YearLabel(year);
 
 	private Task OnYearChanged(int year)
 	{

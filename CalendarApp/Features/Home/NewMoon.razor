@@ -1,0 +1,93 @@
+﻿@if (Visible && ErevDate is DateOnly erev)
+{
+	var rows = NewMoonSteps.ForErev(erev);
+	<div @ref="modal"
+			 class="modal fade show d-block d-print-none"
+			 tabindex="-1"
+			 role="dialog"
+			 aria-modal="true"
+			 aria-labelledby="new-moon-title"
+			 @onclick="Close"
+			 @onkeydown="OnKeyDown">
+		<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" @onclick:stopPropagation="true">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2 class="modal-title h5" id="new-moon-title">New Moon</h2>
+					<button type="button" class="btn-close" aria-label="Close" @onclick="Close"></button>
+				</div>
+				<div class="modal-body p-2 p-sm-3">
+					<ul class="new-moon-cards d-sm-none">
+						@foreach (var row in rows)
+						{
+							<li>
+								<div class="step">@row.Step</div>
+								<div class="meta">
+									<span>@row.Date</span>
+									<span>@row.Time</span>
+									<span class="@(row.Azimuth == NewMoonSteps.NotApplicable ? "na" : null)">@row.Azimuth</span>
+									<span class="@(row.Illum == NewMoonSteps.NotApplicable ? "na" : null)">@row.Illum</span>
+								</div>
+							</li>
+						}
+					</ul>
+					<div class="table-responsive d-none d-sm-block">
+						<table class="table table-sm align-middle mb-0">
+							<thead>
+								<tr>
+									<th scope="col">Step</th>
+									<th scope="col">Date</th>
+									<th scope="col">Time</th>
+									<th scope="col">Azi.</th>
+									<th scope="col">Illum.</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var row in rows)
+								{
+									<tr>
+										<td class="step">@row.Step</td>
+										<td>@row.Date</td>
+										<td>@row.Time</td>
+										<td class="@(row.Azimuth == NewMoonSteps.NotApplicable ? "na" : null)">@row.Azimuth</td>
+										<td class="@(row.Illum == NewMoonSteps.NotApplicable ? "na" : null)">@row.Illum</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" @onclick="Close">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal-backdrop fade show d-print-none"></div>
+}
+
+@code {
+	[Parameter] public bool Visible { get; set; }
+	[Parameter] public DateOnly? ErevDate { get; set; }
+	[Parameter] public EventCallback Closed { get; set; }
+
+	private ElementReference modal;
+	private bool focused;
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (Visible && !focused)
+		{
+			focused = true;
+			await modal.FocusAsync();
+		}
+		else if (!Visible)
+		{
+			focused = false;
+		}
+	}
+
+	private Task Close() => Closed.InvokeAsync();
+
+	private Task OnKeyDown(KeyboardEventArgs e) =>
+		e.Key == "Escape" ? Close() : Task.CompletedTask;
+}

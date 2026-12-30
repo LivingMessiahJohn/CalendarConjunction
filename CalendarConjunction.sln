@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalendarApp.Tests", "Calend
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PrintCalendar", "tools\PrintCalendar\PrintCalendar.csproj", "{4E2C4085-CECC-4538-B266-08D4B43261EE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NewMoonGen", "tools\NewMoonGen\NewMoonGen.csproj", "{43159814-A309-472E-AB0C-8EE392A6739D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +87,18 @@ Global
 		{4E2C4085-CECC-4538-B266-08D4B43261EE}.Release|x64.Build.0 = Release|Any CPU
 		{4E2C4085-CECC-4538-B266-08D4B43261EE}.Release|x86.ActiveCfg = Release|Any CPU
 		{4E2C4085-CECC-4538-B266-08D4B43261EE}.Release|x86.Build.0 = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|x64.Build.0 = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Debug|x86.Build.0 = Debug|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|x64.ActiveCfg = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|x64.Build.0 = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|x86.ActiveCfg = Release|Any CPU
+		{43159814-A309-472E-AB0C-8EE392A6739D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -92,6 +106,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{FC029286-21CB-43E9-BEF0-3EA42047306A} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{4E2C4085-CECC-4538-B266-08D4B43261EE} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
+		{43159814-A309-472E-AB0C-8EE392A6739D} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {16683518-417A-4F24-80BD-9F054B225989}
