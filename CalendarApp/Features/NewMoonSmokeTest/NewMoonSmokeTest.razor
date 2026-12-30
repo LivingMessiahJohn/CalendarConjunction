@@ -1,0 +1,102 @@
+﻿@page "/NewMoonSmokeTest"
+
+@using CalendarApp.Features.NewMoonSmokeTest.Enums
+
+<PageHeader PageEnum="Nav.NewMoonSmokeTest" />
+
+<div class="card border-secondary mb-3">
+	<div class="card-header d-flex justify-content-between align-items-center">
+		<span><i class="fa-solid fa-filter"></i> Filters</span>
+		<span class="d-flex align-items-center gap-3 flex-wrap justify-content-end">
+			<button type="button" class="btn btn-outline-secondary btn-sm" @onclick="ShowYearFilter">Year Filter</button>
+			@foreach (var item in DiffFilter.List)
+			{
+				<button type="button"
+								class="btn btn-sm @(filter == item ? "btn-secondary" : "btn-outline-secondary")"
+								aria-pressed="@(filter == item ? "true" : "false")"
+								@onclick="() => filter = item">@item.Title</button>
+			}
+			<span class="text-body-secondary">@FilteredRows.Count.ToString("N0") moons</span>
+		</span>
+	</div>
+	<div class="card-footer text-center">
+		<span class="small text-black-50">@FilterState</span>
+	</div>
+</div>
+
+<DatePickerFilterModal Visible="yearFilterOpen"
+											 Closed="HideYearFilter"
+											 Selection="yearFilter"
+											 FilterChanged="OnYearFilterChanged"
+											 Years="Data.GregorianYears"
+											 YearLabel="FormatGregorianYear" />
+
+@if (yearFilter != 0)
+{
+	<h3 class="text-center text-body-secondary mb-2"><b>@yearFilter</b></h3>
+}
+
+<div class="table-responsive">
+	<TableTemplate TItem="Row" Items="FilteredRows" HeaderCSS="table table-sm table-striped align-middle" RowClassSelector="RowClass">
+		<TableHeader>
+			<th>Moon</th>
+			<th>Year</th>
+			<th>Invisible Moon</th>
+			<th>Erev Moon.cs</th>
+			<th>Diff Erev</th>
+		</TableHeader>
+		<RowTemplate>
+			<td>@context.Moon</td>
+			<td>@context.HebrewYear</td>
+			<td>@DateCell(context.InvisibleDate)</td>
+			<td>@context.ErevDate.ToString("yyyy-MM-dd")</td>
+			<td>@DiffCell(context.DaysDifferentErev)</td>
+		</RowTemplate>
+	</TableTemplate>
+</div>
+
+@code {
+	private DiffFilter filter = DiffFilter.All;
+	private int yearFilter = Data.DefaultGregorianYear;
+	private bool yearFilterOpen;
+	private IReadOnlyList<Row> rows = [];
+
+	private IReadOnlyList<Row> FilteredRows => Data.Filter(rows, filter, yearFilter);
+
+	private string FilterState
+	{
+		get
+		{
+			string year = yearFilter == 0 ? "All years" : $"Year {yearFilter}";
+			return $"{year} · {filter.Title}. Diff is Erev Moon.cs minus InvisibleMoon.Date (positive means later). Erev Moon.cs is Moons.cs minus one day.";
+		}
+	}
+
+	protected override void OnInitialized()
+	{
+		rows = Data.Rows();
+	}
+
+	private void ShowYearFilter() => yearFilterOpen = true;
+
+	private void HideYearFilter() => yearFilterOpen = false;
+
+	private Task OnYearFilterChanged(int selection)
+	{
+		yearFilter = selection;
+		return Task.CompletedTask;
+	}
+
+	private static string FormatGregorianYear(int year) => year.ToString();
+
+	private static string RowClass(Row row) =>
+		row.DaysDifferentErev is int erevDays && erevDays != 0 ? "table-warning" : "";
+
+	private static RenderFragment DateCell(DateOnly? date) => date is DateOnly value
+		? @<text>@value.ToString("yyyy-MM-dd")</text>
+		: @<span class="text-body-secondary">—</span>;
+
+	private static RenderFragment DiffCell(int? days) => days is int value
+		? @<text>@value.ToString("+#;-#;0")</text>
+		: @<span class="text-body-secondary">—</span>;
+}

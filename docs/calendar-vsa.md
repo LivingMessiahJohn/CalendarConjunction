@@ -39,12 +39,15 @@ CalendarApp/
     Routes.razor
     DatePickerFilterModal.razor
     PageHeader.razor
-    RoshKodeshCoordinates.razor   moonrise and moonset for one Rosh Kodesh; Home and Planner both render it
+    RoshKodeshCoordinates.razor   moonrise and moonset for one Rosh Kodesh; Planner renders it
     Layout/
     Pages/Error.razor
     Pages/NotFound.razor
   Features/
     Home/Index.razor             /
+    Home/MonthCalendar.razor     month grid
+    Home/NewMoon.razor           New Moon modal from the Rosh Kodesh erev icon (last visible, invisible, declared at sunset)
+    Home/NewMoonSteps.cs         three-row table for that modal
     Home/FooterParashaCard.razor Saturday parasha rows for the month on screen
     Home/PrintParashaWeek.razor  print-only Torah, Haftorah, Brit beside each Saturday
     Home/Data/HebrewCalendar.cs  month grid for YearHelper.MinDate through MaxDate
@@ -55,10 +58,15 @@ CalendarApp/
     Constellations/Index.razor   /constellations
     Constellations/Enums/        ConstellationSign (12 signs + Decans overview image); album Direction
     MonthDaysDiff/Index.razor    /MonthDaysDiff
+    NewMoonSmokeTest/NewMoonSmokeTest.razor  /NewMoonSmokeTest; Moons.cs vs InvisibleMoonIndex day gap; Gregorian Year Filter defaults to the current year (DatePickerFilterModal)
     Roshkodesh/Index.razor       /roshkodesh
-  Enums/  Constants/  Models/  Services/
+  Enums/  Constants/  Models/  Services/  NewMoon.Data.cs is generated for 2023-2033 (through Tevet 2033-12-22)
+
+tools/NewMoonGen                 writes CalendarApp/Constants/NewMoon.Data.cs
 
 CalendarApp.Tests/               mirrors CalendarApp and RCL relative paths; no Layout, Components, or Razor copies
+  Constants/NewMoonTests.cs
+  Features/NewMoonSmokeTest/DataTests.cs
   Features/YearSummary/DataTests.cs
   Features/Home/LunarDateSmokeTests.cs
   Enums/FeastDayBadgeTests.cs

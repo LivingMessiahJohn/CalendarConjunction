@@ -14,6 +14,7 @@ public abstract class Nav : SmartEnum<Nav>
 		internal const int Constellations = 5;
 		internal const int MonthDaysDiff = 6;
 		internal const int About = 7;
+		internal const int NewMoonSmokeTest = 8;
 	}
 	#endregion
 
@@ -25,6 +26,7 @@ public abstract class Nav : SmartEnum<Nav>
 	public static readonly Nav Constellations = new ConstellationsSE();
 	public static readonly Nav MonthDaysDiff = new MonthDaysDiffSE();
 	public static readonly Nav About = new AboutSE();
+	public static readonly Nav NewMoonSmokeTest = new NewMoonSmokeTestSE();
 	#endregion
 
 	private Nav(string name, int value) : base(name, value) { }
@@ -109,6 +111,15 @@ public abstract class Nav : SmartEnum<Nav>
 		public override string Icon => "fa-solid fa-circle-info";
 		public override int Sort => Id.About;
 		//public override bool Disabled => false;
+	}
+
+	private sealed class NewMoonSmokeTestSE : Nav
+	{
+		public NewMoonSmokeTestSE() : base($"{nameof(Id.NewMoonSmokeTest)}", Id.NewMoonSmokeTest) { }
+		public override string Index => "/NewMoonSmokeTest";
+		public override string Title => "New Moon Smoke Test";
+		public override string Icon => "fa-solid fa-flask";
+		public override int Sort => Id.NewMoonSmokeTest;
 	}
 	#endregion
 }
